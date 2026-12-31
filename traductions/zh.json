@@ -4297,7 +4297,7 @@
    "fr": "moins d'un dixième",
    "en": "less than a tenth",
    "ou": "laptimes.py:102",
-   "texte": "不到十分之一秒"
+   "texte": "不到0.1秒"
   },
   {
    "fr": "Tour invalidé{0}. Attention aux limites de piste.",
@@ -8083,7 +8083,7 @@
    "fr": "Sur la séance, c'est au virage {0} que tu perds le plus, mais à peine : un dixième par tour.",
    "en": "Over the session, turn {0} is where you lose the most, but barely: a tenth a lap.",
    "ou": "reflap.py:727",
-   "texte": "本节在{0}号弯损失时间最多，但平均每圈也只有十分之一秒。"
+   "texte": "本节在{0}号弯损失时间最多，但平均每圈也只有0.1秒。"
   },
   {
    "fr": "Sur la séance, c'est au virage {0} que tu perds le plus : {1} secondes par tour en moyenne.",

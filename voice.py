@@ -949,8 +949,14 @@ class Voice:
         pcm = bytearray()
         rate = 22050
         text = re.sub(r"(?<=\w)#\s*|#(?=\s)", " ", text)  # pseudos du type « Yin# Long » : ne pas lire « dièse »
-        if (lang or voice_lang()) == "fr":
+        lang = lang or voice_lang()
+        if lang == "fr":
             text = speakable_fr(text)
+        elif lang == "zh":
+            # Piper's pinyin frontend reads 刹车 as chà chē and 煞车 as shā chē.
+            text = text.replace("刹车", "煞车")
+            # Make numbered corners distinct from car numbers in radio calls.
+            text = re.sub(r"第?([0-9]+|[零一二两三四五六七八九十百]+)号弯道?", r"第\1个弯道", text)
         for chunk in piper.synthesize(text, syn_config=cfg):
             pcm += chunk.audio_int16_bytes
             rate = chunk.sample_rate

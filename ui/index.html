@@ -944,9 +944,10 @@ function render(d) {
 
   if (d.voice && d.voice.list && document.activeElement !== $("vchoice")) {
     const dl = d.voice.downloading;
+    const size = o => `${o.mb} ${LANG === "fr" ? "Mo" : "MB"}`;
     const opt = o => {
       const tag = o.female ? T("femme", "female") : T("homme", "male");
-      const extra = dl && dl.name === o.name ? ` · ${dl.pct} %` : (o.ready ? "" : ` · ${o.mb} Mo`);
+      const extra = dl && dl.name === o.name ? ` · ${dl.pct} %` : (o.ready ? "" : ` · ${size(o)}`);
       return `<option value="${o.id}" ${o.id === d.voice.choice ? "selected" : ""}>${esc(o.name)} (${tag})${extra}</option>`;
     };
     // 24/12 : le pack de voix (voix anglaises qui parlent français) rangé à part, sous les voix habituelles
@@ -955,7 +956,7 @@ function render(d) {
     if ($("vchoice").innerHTML !== opts) $("vchoice").innerHTML = opts;
     const card = o => {
       const tag = o.female ? T("femme", "female") : T("homme", "male");
-      const extra = dl && dl.name === o.name ? `${dl.pct} %` : (o.ready ? tag : `${o.mb} Mo`);
+      const extra = dl && dl.name === o.name ? `${dl.pct} %` : (o.ready ? tag : size(o));
       const face = o.portrait ? `<img src="/portraits/${encodeURIComponent(o.id)}.webp" alt="" loading="lazy">` : `<span class="ini">${esc((o.name || "?").slice(0, 1))}</span>`;
       const on = o.id === d.voice.choice;
       return `<button type="button" class="vcard${on ? " on" : ""}" role="radio" aria-checked="${on}" data-id="${esc(o.id)}">${face}<b>${esc(o.name)}</b><small>${esc(extra)}</small></button>`;

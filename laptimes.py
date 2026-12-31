@@ -100,6 +100,8 @@ def _dixiemes(x: float) -> str:
     d = round(abs(x) * 10)
     if d == 0:
         return tr("moins d'un dixième", "less than a tenth")
+    if is_zh():
+        return f"{d / 10:.1f}秒"
     if d >= 10:
         return dec(tr(f"{abs(x):.1f} seconde{'s' if abs(x) >= 2 else ''}", f"{abs(x):.1f} seconds"))
     return tr(f"{d} dixième{'s' if d > 1 else ''}", f"{d} tenth{'s' if d > 1 else ''}")
