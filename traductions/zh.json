@@ -907,19 +907,19 @@
    "fr": "Super tour, {0} {1} de mieux que le précédent !",
    "en": "Great lap, {2} seconds quicker than the last one!",
    "ou": "alerts.py:1236",
-   "texte": "漂亮的一圈，比上一圈快{2}秒！"
+   "texte": "漂亮的一圈，比上一圈快{0}秒！"
   },
   {
    "fr": "Gros tour ! {0} {1} de mieux.",
    "en": "Big lap! {2} seconds quicker.",
    "ou": "alerts.py:1237",
-   "texte": "这一圈很快，快了{2}秒！"
+   "texte": "这一圈很快，快了{0}秒！"
   },
   {
    "fr": "Excellent, tu as gagné {0} {1} sur ce tour.",
    "en": "Excellent, you found {2} seconds on that lap.",
    "ou": "alerts.py:1238",
-   "texte": "很好，这一圈快了{2}秒。"
+   "texte": "很好，这一圈快了{0}秒。"
   },
   {
    "fr": "Superbe tour, {0} de mieux que le précédent, bravo !",
@@ -1075,7 +1075,7 @@
    "fr": "Limites de piste{0} : {1} point{2} sur {3}.",
    "en": "Track limits{0}: {4} of {5} points.",
    "ou": "alerts.py:1388",
-   "texte": "赛道边界违规{0}，已累计{4}分，上限{5}分。"
+   "texte": "赛道边界违规{0}，已累计{1}分，上限{3}分。"
   },
   {
    "fr": "la prochaine, c'est la pénalité !",
@@ -1087,13 +1087,13 @@
    "fr": "encore {0} point{1} avant la pénalité.",
    "en": "{2} more points before a penalty.",
    "ou": "alerts.py:1397",
-   "texte": "距离处罚还差{2}分。"
+   "texte": "距离处罚还差{0}分。"
   },
   {
    "fr": "Limites de piste{0} : {1} point{2} sur {3}, {4}",
    "en": "Track limits{0}: {5} of {6} points, {4}",
    "ou": "alerts.py:1403",
-   "texte": "赛道边界违规{0}，已累计{5}分，上限{6}分。{4}"
+   "texte": "赛道边界违规{0}，已累计{1}分，上限{3}分。{4}"
   },
   {
    "fr": "Limites de piste{0} : {1} point{2}.",
@@ -3068,12 +3068,6 @@
    "en": "🏁 **{0}** · {1}{2} · {3} ({4}) · by {5}\nTo compare: drop the file on Apex Radio's \"Compare my laps\" page.",
    "ou": "compare.py:141",
    "texte": "🏁 **{0}** · {1}{2} · {3}（{4}）· 车手 {5}\n对比圈速：将文件拖入 Apex Radio 的“圈速对比”页面。"
-  },
-  {
-   "fr": "la ",
-   "en": "l'",
-   "ou": "cornernames.py:247",
-   "texte": " "
   },
   {
    "fr": "tours",
@@ -5485,7 +5479,7 @@
    "fr": "Limites de piste : {0} point{1} sur {2}.",
    "en": "Track limits: {3} of {4} points.",
    "ou": "questions.py:1245",
-   "texte": "赛道边界违规：已累计{3}分，上限{4}分。"
+   "texte": "赛道边界违规：已累计{0}分，上限{2}分。"
   },
   {
    "fr": "Encore une sortie et c'est la pénalité, reste bien dans les lignes.",
@@ -6217,13 +6211,13 @@
    "fr": "Il est {0} {1} {2}.",
    "en": "It's {3}.",
    "ou": "questions.py:1858",
-   "texte": "现在是{3}。"
+   "texte": "现在是{0}点{2}分。"
   },
   {
    "fr": "Il est {0} {1}.",
    "en": "It's {2}.",
    "ou": "questions.py:1858",
-   "texte": "现在是{2}。"
+   "texte": "现在是{0}点。"
   },
   {
    "fr": "Ça va très bien, merci ! Et de ton côté, on est bons pour la course ?",
@@ -10165,7 +10159,7 @@
    "fr": "Tu as gagné {0} seconde{1} en coupant la piste : lève le pied pour la rendre, sinon pénalité.",
    "en": "You gained {2} seconds cutting the track: lift to give it back, or it's a penalty.",
    "ou": "tactics.py:127",
-   "texte": "你切弯获利{2}秒。请松油门交还优势，否则会受到处罚。"
+   "texte": "你切弯获利{0}秒。请松油门交还优势，否则会受到处罚。"
   },
   {
    "fr": "C'est bon, l'avantage est rendu.",

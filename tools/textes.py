@@ -103,10 +103,20 @@ def extract() -> list[dict]:
                 pairs.append((ast.Constant(fw), ast.Constant(ew), node.lineno))
                 pairs.append((ast.Constant(fw + "s"), ast.Constant(ew + "s"), node.lineno))
                 inside_L.update((id(node.args[1]), id(node.args[2])))
+        # Les tuples passés à startswith/endswith contiennent des variantes d'un même motif.
+        string_checks = {
+            id(node.args[0])
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr in ("startswith", "endswith")
+            and node.args
+        }
         for node in ast.walk(tree):  # paires (français, anglais) des phrases variées : pick(…, [("…", "…"), …])
             if (
                 isinstance(node, ast.Tuple)
                 and len(node.elts) == 2
+                and id(node) not in string_checks
                 and all(_is_text(e) for e in node.elts)
                 and id(node.elts[0]) not in inside_L
             ):
