@@ -1814,13 +1814,12 @@ class Damage:
                 elif not again:
                     say(
                         None,
-                        L("Contact ! Gros dégâts à la carrosserie.", "Contact! Heavy body damage.")
-                        + self._where
+                        self._contact_damage(heavy=True)
                         + L(" On répare au prochain arrêt.", " We'll fix it at the next stop.")
                         if worst >= 2
                         # AC EVO, AMS2 : le jeu dit « bosse légère », pas s'il y a vraiment des dégâts (11/12 : « pas de
                         # dégâts » était un peu faux)
-                        else L("Contact, dégâts légers.", "Contact, light damage.") + self._where,
+                        else self._contact_damage(),
                         urgent=worst >= 2,
                     )
                 if worst >= 2:
@@ -1939,6 +1938,7 @@ class Damage:
 
     def _where_txt(self, s) -> str:
         """« Avant gauche. Voiture à 94 %. » : les zones qui viennent d'être touchées, et l'état général."""
+        self._damage_location, self._body_health = "", 100
         try:
             from overlays import damage_pct, damage_where, damage_zones
 
@@ -1946,10 +1946,25 @@ class Damage:
             now = damage_zones(s)
             where = damage_where(now, before)
             pct = damage_pct(now)
+            self._damage_location, self._body_health = where, pct
             out = (" " + where[0].upper() + where[1:] + ".") if where else ""
             return out + (L(f" Voiture à {pct} %.", f" Car at {pct} %.") if pct < 100 else "")
         except Exception:
             return ""
+
+    def _contact_damage(self, heavy: bool = False) -> str:
+        if is_zh():
+            location = getattr(self, "_damage_location", "") or "车身"
+            severity = "严重" if heavy else "轻微"
+            health = getattr(self, "_body_health", 100)
+            suffix = f"，车身完好度{health}%" if health < 100 else ""
+            return f"发生碰撞，{location}{severity}受损{suffix}。"
+        contact = (
+            L("Contact ! Gros dégâts à la carrosserie.", "Contact! Heavy body damage.")
+            if heavy
+            else L("Contact, dégâts légers.", "Contact, light damage.")
+        )
+        return contact + getattr(self, "_where", "")
 
     def _api_ok(self, s) -> bool:
         """Dégâts réels lisibles (LMU sous Windows, interface déjà lue au moins une fois)."""
@@ -1976,7 +1991,7 @@ class Damage:
             return  # roue perdue ou crevaison juste annoncée : « pas de dégâts » serait faux (les dégâts se relisent après)
         if (w.get("aero") or 0) >= 0.01 or any(v >= 0.01 for v in susp):
             # sous 10 % : rien à réparer
-            say(None, L("Contact, dégâts légers.", "Contact, light damage.") + getattr(self, "_where", ""))
+            say(None, self._contact_damage())
         else:
             say(None, L("Contact, pas de dégâts.", "Contact, no damage."))
 

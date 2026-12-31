@@ -338,13 +338,17 @@ ZONE_NAMES = (
 
 def damage_where(zones: list[int], before: list[int] | None = None) -> str:
     """« avant gauche, flanc droit » : zones touchées (seulement celles qui ont empiré depuis `before`)."""
-    from i18n import L
+    from i18n import L, is_zh
 
+    zh_names = ("左前部", "车头", "右前部", "左侧", "右侧", "左后部", "车尾", "右后部")
     out = []
     for k, z in enumerate(zones):
         if z and (before is None or z > before[k]):
             fr, en = ZONE_NAMES[k]
-            out.append(L(fr, en) + (L(" (aileron arraché)", " (wing off)") if z >= 3 else ""))
+            name = zh_names[k] if is_zh() else L(fr, en)
+            out.append(name + (L(" (aileron arraché)", " (wing off)") if z >= 3 else ""))
+    if is_zh() and len(out) > 1:
+        return "、".join(out[:-1]) + "和" + out[-1]
     return ", ".join(out)
 
 

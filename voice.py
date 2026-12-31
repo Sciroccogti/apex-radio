@@ -955,6 +955,8 @@ class Voice:
         elif lang == "zh":
             # Piper's pinyin frontend reads 刹车 as chà chē and 煞车 as shā chē.
             text = text.replace("刹车", "煞车")
+            # g2pW misreads 调校 in setup calls. This homophone fixes both syllables.
+            text = text.replace("调校", "迢较")
             # Make numbered corners distinct from car numbers in radio calls.
             text = re.sub(r"第?([0-9]+|[零一二两三四五六七八九十百]+)号弯道?", r"第\1个弯道", text)
         for chunk in piper.synthesize(text, syn_config=cfg):
