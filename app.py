@@ -2039,6 +2039,7 @@ def ensure_packages() -> None:
         "piper": "piper-tts[zh]==1.8.0",
         "g2pw": "piper-tts[zh]==1.8.0",
         "faster_whisper": "faster-whisper",
+        "opencc": "opencc-python-reimplemented>=0.1.7",
         "sounddevice": "sounddevice",
         "pygame": "pygame-ce",
     }

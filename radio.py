@@ -16,6 +16,7 @@ import os
 import sys
 import threading
 import time
+from functools import cache
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -90,6 +91,7 @@ PROMPT = (
 )
 
 PROMPTS = {  # autres langues : vocabulaire de course pour aider la reconnaissance
+    "zh": "赛车工程师无线电。还剩多少油？轮胎温度是多少？我排第几？什么时候进站？还剩几圈？会下雨吗？请再说一遍。",
     "de": (
         "Renningenieur-Funk, Le Mans Ultimate. Fragen des Fahrers: Wie viel Sprit habe ich noch? Wie ist das Wetter? "
         "Wird es regnen? Kommt er näher? Wo ist P6? Wo verliere ich Zeit? Wie sind die Reifen? Wann komme ich in die Box? "
@@ -353,16 +355,24 @@ class Radio:
                     )
                 )
 
+    @staticmethod
+    @cache
+    def _simplified_converter():
+        from opencc import OpenCC
+
+        return OpenCC("t2s")
+
     def transcribe(self, audio) -> str:
+        lang = i18n.LANG
         try:
             from quickcmd import QUICK
 
-            QUICK.load(i18n.LANG)  # 1re fois : charge le petit modèle en arrière-plan
-            q = QUICK.recognize(audio, i18n.LANG)
+            QUICK.load(lang)  # 1re fois : charge le petit modèle en arrière-plan
+            q = QUICK.recognize(audio, lang)
             if q:
                 print("  (commande rapide reconnue)")
                 self._keep_clip(audio, q)
-                return q  # une question connue, comprise en ~0,1 s
+                return self._simplified_converter().convert(q) if lang == "zh" else q
         except Exception:
             pass
         try:
@@ -379,9 +389,9 @@ class Radio:
         with GameFirst():  # le jeu passe avant la reconnaissance (23/12 : chutes d'images/s dès qu'on parlait)
             segs, _ = self._whisper.transcribe(
                 audio,
-                language=i18n.LANG,
+                language=lang,
                 beam_size=3,
-                initial_prompt=PROMPTS.get(i18n.LANG) or (PROMPT_EN if i18n.en() else PROMPT),
+                initial_prompt=PROMPTS.get(lang) or (PROMPT_EN if lang != "fr" else PROMPT),
                 condition_on_previous_text=False,
                 vad_filter=False,
             )
@@ -390,7 +400,7 @@ class Radio:
         if HALLU.search(text):
             print(f"  (phrase inventée par la reconnaissance sur un bruit, ignorée : {text})")
             return ""
-        return text
+        return self._simplified_converter().convert(text) if lang == "zh" and text else text
 
     def _keep_clip(self, audio, text: str) -> None:
         """Garde les 30 dernières questions (son + texte compris) sur le PC, dans %LOCALAPPDATA%\\Apex Radio\\questions,
