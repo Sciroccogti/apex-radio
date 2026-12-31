@@ -28,6 +28,9 @@ from paths import LOCAL  # noqa: E402
 MODELS = LOCAL / "models"
 import i18n
 
+CHAO = "chaowen"
+CHAO_REV = "cf910fb59f1d79ab3b625a63993a108751c6c25d"
+
 # Voix proposées : seulement des licences libres sans restriction commerciale (vérifié sur les MODEL_CARD de Piper).
 # id -> (langue, nom du modèle, dossier sur Hugging Face, n° de voix, nom affiché, femme ?, taille en Mo)
 KOKORO = "kokoro"  # « dossier » des voix Kokoro (pas sur le dépôt des voix Piper)
@@ -44,6 +47,7 @@ POCKET_URL = "https://github.com/ApexRadio/apex-radio/releases/download/voix-poc
 POCKET_FILES = ("flow_main_int8.onnx", "flow_net_int8.onnx", "mimi_decoder.onnx", "text_embed.npy", "tokenizer.json")
 POCKET_RATE = 24000
 VOICES = {
+    CHAO: ("zh", "zh_CN-chaowen-medium", "zh/zh_CN/chaowen/medium/", 0, "超文", False, 63),
     # 21/12 : Estelle et Paul remplacent Jessica et Pierre (enregistrements upmc à la licence douteuse, retirés du choix)
     "estelle": ("fr", POCKET_MODEL, POCKET, "estelle", "Estelle", True, 170),  # Pocket TTS ; voix : enregistrement CC0
     "paul": ("fr", POCKET_MODEL, POCKET, "paul", "Paul", False, 170),  # Pocket TTS ; voix : VCTK p259, CC BY 4.0
@@ -105,7 +109,7 @@ VOICES = {
     "michael": ("en", KOKORO_MODEL, KOKORO, "am_michael", "Michael (Kokoro)", False, 350),
     "emma": ("en", KOKORO_MODEL, KOKORO, "bf_emma", "Emma (Kokoro)", True, 350),
 }
-DEFAULT = {"fr": "estelle", "en": "lj", "de": "kerstin", "es": "sharvard", "it": "paola", "pt": "faber", "nl": "nathalie"}
+DEFAULT = {"fr": "estelle", "en": "lj", "de": "kerstin", "es": "sharvard", "it": "paola", "pt": "faber", "nl": "nathalie", "zh": CHAO}
 # prononciation des symboles, et virgule décimale (3,6) ou point (3.6), par langue de voix
 SPOKEN = {
     "fr": (" pour cent", " degrés", True),
@@ -195,6 +199,13 @@ def migrate_choice(choice: dict) -> tuple[str, str] | None:
 
 
 BASE_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/"
+HUAYAN_REV = "21413ff6fd1e18dd66ab111ba5f0b111d8a7f55c"
+HUAYAN_MODEL = "zh_CN-huayan-medium"
+HUAYAN_FILES = {
+    f"{HUAYAN_MODEL}.onnx.json": "f28b7365a5998cbb83b3e951cf13ef4830b559bf103c28fe4b0477ffab7dc169",
+    f"{HUAYAN_MODEL}.onnx": "ffa9ef7e80d8fc87e7b867a731c19f8dc1345b074e6ef2c5929661499e9ab1fc",
+}
+HUAYAN_SAMPLE = "中文语音测试。现在是第8位，已完成12圈。领先3.05秒，差距0.07秒，剩余油量18.6升。"
 SPEAKER = 0
 SPEED = 0.92  # < 1 = plus rapide
 # 24/12 (intonation, idée de Laurent du 17/12 : débit selon l'urgence) : le spotter et les messages urgents (box,
@@ -247,18 +258,71 @@ WARM_URGENT = (
     "Blue flag! Faster car coming, hold your line and let it by.",
 )
 
+WARM_SPOTTER = (
+    ("À gauche !", "Car left!"),
+    ("À droite !", "Car right!"),
+    ("Des deux côtés !", "Three wide!"),
+    ("C'est libre !", "Clear."),
+    ("Deux à gauche !", "Two cars left!"),
+    ("Deux à droite !", "Two cars right!"),
+)
+
+
+def _warm_urgent() -> tuple[str, ...]:
+    return tuple(i18n.L(fr, en) for fr, en in zip(WARM_URGENT[:5], WARM_URGENT[5:]))
+
+
+_ZH_UNITS = {
+    "kwh": "千瓦时",
+    "km/h": "公里每小时",
+    "kph": "公里每小时",
+    "km": "公里",
+    "rpm": "转每分钟",
+    "psi": "磅每平方英寸",
+    "kpa": "千帕",
+    "bar": "巴",
+    "ms": "毫秒",
+    "l": "升",
+    "s": "秒",
+    "kg": "千克",
+    "°c": "摄氏度",
+    "℃": "摄氏度",
+    "°": "度",
+}
+_ZH_UNIT = re.compile(r"(?<=\d)\s*(" + "|".join(map(re.escape, _ZH_UNITS)) + r")(?![a-z])", re.I)
+_ZH_CLASSES = {"lmp": "勒芒原型车", "lmgt": "勒芒吉提", "gt": "吉提", "gte": "吉提伊", "hypercar": "超级跑车"}
+_ZH_CLASS = re.compile(r"(?<![A-Za-z])(" + "|".join(sorted(_ZH_CLASSES, key=len, reverse=True)) + r")(?![A-Za-z])", re.I)
+
+
+def _spoken_zh(text: str) -> str:
+    # The pinyin frontend expands Arabic digits, decimals and percentages itself.
+    text = re.sub(r"(?<=\d),(?=\d)", ".", text)
+    text = re.sub(r"(?<![\w:.])([+-]?\d+):([0-5]\d(?:\.\d+)?)(?![\d:.])", r"\1分\2秒", text)
+    text = re.sub(r"(?<![A-Za-z0-9])P\s*(\d+)(?![A-Za-z0-9])", r"第\1位", text, flags=re.I)
+    text = re.sub(r"(?<=\d)\s+([%％])", r"\1", text)
+    text = re.sub(
+        r"(-?\d+(?:\.\d+)?)\s*(?:°C|℃)", lambda m: f"零下{m[1][1:]}摄氏度" if m[1][0] == "-" else f"{m[1]}摄氏度", text, flags=re.I
+    )
+    text = _ZH_CLASS.sub(lambda m: _ZH_CLASSES[m[1].lower()], text)
+    return _ZH_UNIT.sub(lambda m: _ZH_UNITS[m[1].lower()], text)
+
 
 def debit(text: str, spot: bool = False, urgent: bool = False) -> float:
     """Débit d'une phrase : le spotter et les alertes courtes (« Box, box ! », « Limiteur ! ») un peu plus vite ;
     les infos et les réponses à tes questions (urgentes elles aussi, mais plus longues) au débit normal."""
     words = [w for w in text.split() if any(c.isalnum() for c in w)]  # « ! » seul n'est pas un mot
-    return FAST if spot or (urgent and len(words) <= 5) else 1.0
+    han = len(re.findall(r"[\u3400-\u9fff]", text)) if i18n.is_zh() else 0
+    short = han <= 16 if han else len(words) <= 5
+    return FAST if spot or (urgent and short) else 1.0
 
 
 def spoken(text: str, exclaim: bool = False) -> str:
     """Adapte le texte pour qu'il soit bien prononcé. exclaim : garde les « ! » (voix Pocket : le ton monte, « Victoire ! »
     sonne comme une victoire ; Piper et Kokoro les lisent moins bien, elles gardent le point)."""
-    pct, deg, comma = SPOKEN.get(voice_lang(), SPOKEN["en"])
+    lang = voice_lang()
+    if lang == "zh":
+        return _spoken_zh(text)
+    pct, deg, comma = SPOKEN.get(lang, SPOKEN["en"])
     if comma:
         text = re.sub(r"(\d)\.(\d)", r"\1,\2", text)  # 3.6 -> 3,6
     text = text.replace("%", pct).replace("°", deg)
@@ -267,7 +331,7 @@ def spoken(text: str, exclaim: bool = False) -> str:
         text = re.sub(r"\s+([!?.,;:])", r"\1", text)  # « À gauche ! » -> « À gauche! » (l'espace devient un mot vide)
     else:
         text = text.replace("!", ".")
-    if voice_lang() == "fr":
+    if lang == "fr":
         # « spotter » et même « spotteur » sont lus à l'anglaise par la voix (« spoté », « spotiou »).
         # Écrit « sspotteur », elle le lit enfin en français : /spɔtœʁ/ (vérifié sur les phonèmes).
         text = re.sub(r"(?i)\bspott?(?:er|eur)(s?)\b", lambda m: ("S" if m.group(0)[0] == "S" else "s") + "spotteur" + m.group(1), text)
@@ -606,7 +670,7 @@ def output_index(name: str | None):
 
 
 class Voice:
-    def __init__(self) -> None:
+    def __init__(self, *, start_worker: bool = True) -> None:
         self.enabled = True
         self.quiet = False  # mode silence : seulement l'urgent (box, neutralisation, spotter, réponses)
         self.volume = 1.3
@@ -623,7 +687,8 @@ class Voice:
         self._busy = None  # None, "spot" ou "info" : ce qui est en train d'être dit
         self._spot_cache = {}  # phrases du spotter déjà prêtes (pas de calcul au moment de parler)
         self._now_lock = threading.Lock()  # phrases prêtes jouées tout de suite (spotter, drapeaux)
-        threading.Thread(target=self._worker, daemon=True).start()
+        if start_worker:
+            threading.Thread(target=self._worker, daemon=True).start()
 
     # ------------------------------------------------------------ chargement
     def _load(self) -> None:
@@ -680,11 +745,16 @@ class Voice:
                     return
                 self._fetch(vid)  # tout premier lancement : il faut bien une voix
             if self._piper is None or getattr(self, "_model", None) != name:
-                self._piper = PiperVoice.load(onnx, config_path=cfg)
+                opts = {"download_dir": MODELS / "piper-zh"} if vid == CHAO else {}
+                piper = PiperVoice.load(onnx, config_path=cfg, **opts)
                 try:  # Piper prend tous les cœurs du processeur : chute d'images/s dans le jeu à chaque phrase
-                    self._piper.session = light_session(onnx)
+                    piper.session = light_session(onnx)
                 except Exception as e:
                     print(f"  Voix : réglage léger impossible ({e!r}), voix normale.")
+                if vid == CHAO:
+                    # Initialize g2pW before any time-sensitive call reaches the engine.
+                    piper.phonemize("中文语音。")
+                self._piper = piper
                 self._model = name
             self.speaker = speaker
             self.loaded = (voice_lang(), vid)
@@ -694,7 +764,10 @@ class Voice:
 
             traceback.print_exc()
             self.loaded = (voice_lang(), current_id())  # pas de nouvel essai à chaque annonce
-            if self._piper is None:
+            if voice_lang() == "zh":
+                self._piper = self._pocket = self._kokoro = None
+                self.engine = "Windows" if sys.platform == "win32" else "aucune"
+            elif self._piper is None:
                 print(f"  Voix Piper indisponible ({e!r}). Utilisation de la voix Windows.")
                 self.engine = "Windows" if sys.platform == "win32" else "aucune"
             else:
@@ -722,15 +795,18 @@ class Voice:
             return (d / POCKET_FILES[0], d / "voix" / f"{VOICES[vid][3]}.npz") + tuple(d / f for f in POCKET_FILES[1:])
         if VOICES[vid][2] == KOKORO:
             return MODELS / f"{name}.onnx", MODELS / "voices-v1.0.bin"
-        return MODELS / f"{name}.onnx", MODELS / f"{name}.onnx.json"
+        root = MODELS / f"piper-chaowen-{CHAO_REV[:7]}" if vid == CHAO else MODELS
+        return root / f"{name}.onnx", root / f"{name}.onnx.json"
 
     def _fetch(self, vid: str) -> None:
         """Télécharge les fichiers d'une voix (une seule fois)."""
         _, name, folder, _, shown, _, _ = VOICES[vid]
-        url = (KOKORO_URL + name) if folder == KOKORO else BASE_URL + folder + name
+        base = BASE_URL.replace("/main/", f"/{CHAO_REV}/") if vid == CHAO else BASE_URL
+        url = (KOKORO_URL + name) if folder == KOKORO else base + folder + name
         onnx, cfg = self._files(vid)[:2]
         self.downloading = {"name": shown, "pct": 0}
         try:
+            onnx.parent.mkdir(parents=True, exist_ok=True)
             if folder == POCKET:
                 need = [f for f in self._files(vid) if not f.exists()]
                 for i, f in enumerate(need):
@@ -846,9 +922,9 @@ class Voice:
             self.last_text = text  # pour « répète » (touche Stream Deck)
         import time as _t
 
-        if spot and text.strip(" .!").lower() not in ("dégagé", "clear", "c'est libre"):
+        libre = text.strip(" .!。！").lower() in ("dégagé", "clear", "c'est libre") or (spot and text == i18n.L(*WARM_SPOTTER[3]))
+        if spot and not libre:
             self.spot_calls = getattr(self, "spot_calls", 0) + 1  # mode découverte : le spotter a parlé
-        libre = text.strip(" .!").lower() in ("dégagé", "clear", "c'est libre")
         wav = self._ready(text, spot, urgent) if (spot or urgent) and not libre else None
         if wav is not None and self._has_engine():
             # 28/12 (joueurs : spotter et drapeaux en retard) : déjà prête, elle part tout de suite dans un flux à elle,
@@ -864,7 +940,7 @@ class Voice:
             self._cut.set()  # (« Dégagé » ne coupe personne : il attend la fin de la phrase)      # « à gauche ! » ne doit pas attendre la fin d'une phrase d'info
 
     # ------------------------------------------------------------ rendu
-    def _render_piper(self, text: str, piper=None, speaker=None, rate: float = 1.0) -> bytes:
+    def _render_piper(self, text: str, piper=None, speaker=None, rate: float = 1.0, *, lang: str | None = None) -> bytes:
         from piper import SynthesisConfig
 
         piper = piper or self._piper
@@ -873,7 +949,7 @@ class Voice:
         pcm = bytearray()
         rate = 22050
         text = re.sub(r"(?<=\w)#\s*|#(?=\s)", " ", text)  # pseudos du type « Yin# Long » : ne pas lire « dièse »
-        if voice_lang() == "fr":
+        if (lang or voice_lang()) == "fr":
             text = speakable_fr(text)
         for chunk in piper.synthesize(text, syn_config=cfg):
             pcm += chunk.audio_int16_bytes
@@ -932,7 +1008,7 @@ class Voice:
             wav = self._render_kokoro(spoken(text), rate)
         else:
             wav = self._render_piper(spoken(text), rate=rate)
-        if spot or (urgent and text in WARM_URGENT):
+        if spot or (urgent and (text in WARM_URGENT or text in _warm_urgent())):
             wav = trim_wav(wav)
             self._spot_cache[key] = wav
         return wav
@@ -951,17 +1027,12 @@ class Voice:
         """Prépare à l'avance les phrases du spotter : elles partent sans délai de calcul."""
         if self._piper is None and getattr(self, "_kokoro", None) is None and getattr(self, "_pocket", None) is None:
             return
-        fr = voice_lang() == "fr"
-        for t in (
-            ["À gauche !", "À droite !", "Des deux côtés !", "C'est libre !", "Deux à gauche !", "Deux à droite !"]
-            if fr
-            else ["Car left!", "Car right!", "Three wide!", "Clear.", "Two cars left!", "Two cars right!"]
-        ):
+        for fr, en in WARM_SPOTTER:
             try:
-                self._wav(t, True)
+                self._wav(i18n.L(fr, en), True)
             except Exception:
                 pass
-        for t in WARM_URGENT[:5] if fr else WARM_URGENT[5:]:  # 28/12 : drapeaux prêts à l'avance (joueurs : en retard)
+        for t in _warm_urgent():
             try:
                 self._wav(t, False, urgent=True)
             except Exception:
@@ -1030,7 +1101,7 @@ class Voice:
         ps = (
             "Add-Type -AssemblyName System.Speech; $s=New-Object System.Speech.Synthesis.SpeechSynthesizer; "
             f"$v=$s.GetInstalledVoices()|?{{$_.VoiceInfo.Culture.Name -like '{voice_lang()}*'}}|select -First 1; "
-            "if($v){$s.SelectVoice($v.VoiceInfo.Name)}; $s.Rate=1; "
+            "if($v){$s.SelectVoice($v.VoiceInfo.Name)}; " + ("else { exit 1 }; " if voice_lang() == "zh" else "") + "$s.Rate=1; "
             f"$s.Speak('{safe}')"
         )
         r = subprocess.run(
@@ -1046,7 +1117,8 @@ class Voice:
     _INSTANT = re.compile(
         r"secondes? derri|seconds? behind|arrive derri|coming up behind|prendre un tour|to lap you|"
         r"voiture arrêtée|car stopped|drapeau jaune|yellow flag|plus lentes? devant|slower .* ahead|"
-        r"collé|right behind|dans les roues|on your tail|attaque|défends|defend",
+        r"collé|right behind|dans les roues|on your tail|attaque|défends|defend|"
+        r"秒(?:在你)?(?:后方|身后)|后方.*(?:接近|追上)|准备套圈|停车|黄旗|慢车.*前方|前方.*慢车|紧贴|防守|进攻",
         re.I,
     )
 
@@ -1120,3 +1192,59 @@ class Voice:
 
                 traceback.print_exc()
                 print(f"  Erreur voix : {e!r}")
+
+
+def _huayan_audio(voice: Voice, *, offline: bool) -> bytes:
+    """Local audition of the pinned pinyin model, separate from the race voice catalogue."""
+    import hashlib
+    import os
+
+    cache = MODELS / f"piper-huayan-{HUAYAN_REV[:7]}"
+    os.environ.setdefault("HF_HUB_CACHE", str(cache / "hub"))
+    if offline:
+        os.environ["HF_HUB_OFFLINE"] = "1"
+
+    from piper import PiperVoice
+
+    base = f"https://huggingface.co/rhasspy/piper-voices/resolve/{HUAYAN_REV}/zh/zh_CN/huayan/medium/"
+    model = cache / f"{HUAYAN_MODEL}.onnx"
+    config = cache / f"{model.name}.json"
+    cache.mkdir(parents=True, exist_ok=True)
+    if offline and not all(p.is_file() for p in (config, model, cache / "g2pW" / "g2pw.onnx")):
+        raise RuntimeError(f"Huayan offline cache is incomplete: {cache}. Run the preview online once.")
+    for path in (config, model):
+        if not path.is_file():
+            _download(base + path.name, path)
+        with path.open("rb") as f:
+            if hashlib.file_digest(f, "sha256").hexdigest() != HUAYAN_FILES[path.name]:
+                raise ValueError(f"Huayan checksum mismatch: {path}. Replace it with the file from {HUAYAN_REV}.")
+    piper = PiperVoice.load(model, config_path=config, download_dir=cache)
+    piper.session = light_session(model)
+    # Pass digits and decimal points unchanged to Piper's Mandarin number normalizer.
+    return voice._render_piper(HUAYAN_SAMPLE, piper=piper, speaker=0, lang="zh")
+
+
+def _preview_huayan() -> None:
+    import argparse
+
+    from radio import load_config
+
+    parser = argparse.ArgumentParser(description="Play a local Mandarin Piper Huayan audition.")
+    parser.add_argument("--offline", action="store_true", help="use cached files only")
+    args = parser.parse_args()
+    voice = Voice(start_worker=False)
+    voice.out_name = load_config().get("out_name")
+    try:
+        wav = _huayan_audio(voice, offline=args.offline)
+        print(f"  [Huayan] {HUAYAN_SAMPLE}")
+        voice._play(wav)
+    except ImportError as exc:
+        parser.exit(
+            1, f"Huayan preview failed: {exc}\nInstall the audition dependencies with: python -m pip install \"piper-tts[zh]==1.8.0\"\n"
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        parser.exit(1, f"Huayan preview failed: {exc}\n")
+
+
+if __name__ == "__main__":
+    _preview_huayan()

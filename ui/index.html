@@ -7,6 +7,7 @@
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/zh-ui.css">
 <style>
   :root {
     --bg: #06070B; --panel: #0B0F16; --line: #1A2330; --line2: #1E2A38; --track: #16202C;
@@ -336,21 +337,21 @@
         </div>
       </span>
       <div class="racebtns" role="group" aria-label="En course">
-        <button id="vtoggle" class="tog" title="Radio : l'ingénieur parle ou se tait" data-en-title="Radio: the engineer talks or stays silent">🔊 Radio</button>
+        <button id="vtoggle" class="tog" title="Radio : l'ingénieur parle ou se tait" data-en-title="Radio: the engineer talks or stays silent">🔊 <span data-en="Radio">Radio</span></button>
         <button id="quiet" class="tog" title="Mode silence : l'ingénieur ne dit plus que l'urgent (box, drapeau jaune, spotter, réponses). Tu peux aussi dire « silence » ou « reparle » à la radio." data-en-title="Quiet mode: urgent calls only (box, yellow flag, spotter, answers). You can also say &quot;be quiet&quot; or &quot;talk again&quot; on the radio.">🤫 <span data-en="Quiet">Silence</span></button>
-        <button id="spot" class="tog" title="Spotter gauche / droite" data-en-title="Left / right spotter">👀 Spotter</button>
+        <button id="spot" class="tog" title="Spotter gauche / droite" data-en-title="Left / right spotter">👀 <span data-en="Spotter">Spotter</span></button>
       </div>
       <button id="wsopen" class="act" style="border-radius:999px" data-en="SETUP WORKSHOP">ATELIER SETUP</button>
-      <a id="records" class="pill" href="/records" style="color:#FFE500;text-decoration:none">RECORDS</a>
+      <a id="records" class="pill" href="/records" data-en="RECORDS" style="color:#FFE500;text-decoration:none">RECORDS</a>
       <a id="trophees" class="pill" href="/trophees" style="color:#FFE500;text-decoration:none" title="Tes trophées Apex : bronze, argent, or" data-en-title="Your Apex trophies: bronze, silver, gold" data-en="🏆 TROPHIES">🏆 TROPHÉES</a>
       <a id="relais" class="pill" href="/relais" style="color:var(--text);text-decoration:none" data-en="STINTS">RELAIS</a>
-      <a id="pitwall" class="pill" href="/pitwall" title="Écran de l'ingénieur : ta voiture, la carte et le classement détaillé (2e écran, tablette)" data-en-title="Engineer screen: your car, the map and the detailed standings (2nd screen, tablet)" style="color:var(--text);text-decoration:none">PITWALL</a>
+      <a id="pitwall" class="pill" href="/pitwall" title="Écran de l'ingénieur : ta voiture, la carte et le classement détaillé (2e écran, tablette)" data-en-title="Engineer screen: your car, the map and the detailed standings (2nd screen, tablet)" style="color:var(--text);text-decoration:none" data-en="PITWALL">PITWALL</a>
       <a id="aide" class="pill" href="/aide" title="Ce que tu peux demander à Apex à la radio" data-en-title="What you can ask Apex on the radio" style="color:var(--text);text-decoration:none" data-en="❓ HELP">❓ AIDE</a>
       <a id="debriefs" class="pill" href="/debriefs" style="color:var(--text);text-decoration:none" data-en="DEBRIEFS">DÉBRIEFS</a>
       <a id="comparebtn" class="pill" href="/compare" style="color:var(--text);text-decoration:none" title="Comparer deux tours : vitesse, gaz, frein, écart et carte" data-en-title="Compare two laps: speed, throttle, brake, gap and map" data-en="COMPARE">COMPARER</a>
-      <button id="setopen" title="Réglages" data-en-title="Settings" aria-label="Réglages" class="iconbtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-      <button id="phone" title="Afficher Apex sur ton téléphone" data-en-title="Show Apex on your phone" aria-label="Téléphone" class="iconbtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="11" height="19" rx="2.4"/><path d="M8 5.2h3"/><circle cx="9.5" cy="18.2" r="1" class="fill"/><path d="M17.6 8.4a4.2 4.2 0 0 1 0 5.6" class="accent"/><path d="M20 6.4a7.2 7.2 0 0 1 0 9.6" class="accent"/></svg></button>
-      <button id="quit" title="Fermer Apex Radio" aria-label="Fermer Apex Radio" data-en-title="Close Apex Radio" class="iconbtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8.5"/><path d="M7.2 6.3a7.5 7.5 0 1 0 9.6 0"/></svg></button>
+      <button id="setopen" title="Réglages" data-en-title="Settings" aria-label="Réglages" data-en-aria="Settings" class="iconbtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <button id="phone" title="Afficher Apex sur ton téléphone" data-en-title="Show Apex on your phone" aria-label="Téléphone" data-en-aria="Phone" class="iconbtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="11" height="19" rx="2.4"/><path d="M8 5.2h3"/><circle cx="9.5" cy="18.2" r="1" class="fill"/><path d="M17.6 8.4a4.2 4.2 0 0 1 0 5.6" class="accent"/><path d="M20 6.4a7.2 7.2 0 0 1 0 9.6" class="accent"/></svg></button>
+      <button id="quit" title="Fermer Apex Radio" aria-label="Fermer Apex Radio" data-en-aria="Close Apex Radio" data-en-title="Close Apex Radio" class="iconbtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8.5"/><path d="M7.2 6.3a7.5 7.5 0 1 0 9.6 0"/></svg></button>
     </div>
   </header>
 
@@ -565,15 +566,15 @@
 </div>
 <div id="set" hidden>
   <div class="wsbox setbox">
-    <div class="row" style="align-items:center"><div class="logo" style="font-size:20px" data-en="SETTINGS">RÉGLAGES</div><button id="setclose" aria-label="Fermer">✕</button></div>
+    <div class="row" style="align-items:center"><div class="logo" style="font-size:20px" data-en="SETTINGS">RÉGLAGES</div><button id="setclose" aria-label="Fermer" data-en-aria="Close">✕</button></div>
     <section class="setsec"><h2>🔊 <span data-en="Sound &amp; mic">Son et micro</span></h2>
-      <div class="setrow"><span data-en="Engineer's voice">Voix de l'ingénieur</span><div class="setctl"><select id="vchoice" aria-label="Voix" style="max-width:none;border:0;padding:2px 4px" hidden></select><button id="vtest" class="pill" style="min-height:30px;padding:4px 10px" title="Tester la voix" data-en-title="Test the voice" data-en="Test">Tester</button></div></div>
+      <div class="setrow"><span data-en="Engineer's voice">Voix de l'ingénieur</span><div class="setctl"><select id="vchoice" aria-label="Voix" data-en-aria="Voice" style="max-width:none;border:0;padding:2px 4px" hidden></select><button id="vtest" class="pill" style="min-height:30px;padding:4px 10px" title="Tester la voix" data-en-title="Test the voice" data-en="Test">Tester</button></div></div>
       <div id="vcards" class="vcards" role="radiogroup" aria-label="Voix de l'ingénieur"></div>
       <div class="setrow"><label for="vfx" data-en="Radio effect (filtered sound, mic click)">Effet radio (son filtré, clic du micro)</label><div class="setctl"><input type="checkbox" id="vfx"></div></div>
-      <div class="setrow"><span data-en="Volume">Volume</span><div class="setctl"><input type="range" id="vol" min="0.1" max="1.6" step="0.1" aria-label="Volume de la radio" style="width:90px;padding:0"></div></div>
-      <div class="setrow" style="align-items:center"><span data-en="Sound output">Sortie du son</span><select id="outdev" aria-label="Sortie du son"></select></div>
+      <div class="setrow"><span data-en="Volume">Volume</span><div class="setctl"><input type="range" id="vol" min="0.1" max="1.6" step="0.1" aria-label="Volume de la radio" data-en-aria="Radio volume" style="width:90px;padding:0"></div></div>
+      <div class="setrow" style="align-items:center"><span data-en="Sound output">Sortie du son</span><select id="outdev" aria-label="Sortie du son" data-en-aria="Sound output"></select></div>
       <div class="sub" style="font-size:13px;font-family:inherit;letter-spacing:0" data-en="Where you hear the engineer. Pick your headset if your Discord friends can hear him.">Où tu entends l'ingé. Choisis ton casque si tes amis sur Discord l'entendent.</div>
-      <div class="setrow" style="align-items:center"><span data-en="Mic">Micro</span><select id="mic" aria-label="Micro"></select></div>
+      <div class="setrow" style="align-items:center"><span data-en="Mic">Micro</span><select id="mic" aria-label="Micro" data-en-aria="Mic"></select></div>
     </section>
     <section class="setsec"><h2>🎙️ <span data-en="Engineer">Ingénieur</span></h2>
       <div class="setrow"><span data-en="How much he talks">Ce qu'il dit de lui-même</span><div class="setctl"><select id="talk" aria-label="Ce qu'il dit de lui-même" style="max-width:none;border:0;padding:2px 4px"></select></div></div>
@@ -621,8 +622,8 @@
       <div class="setrow" id="lmumoderow"><span data-en="Launch mode">Mode de lancement</span><div class="setctl"><select id="lmumode" aria-label="Mode de lancement" style="max-width:none;border:0;padding:2px 4px"></select></div></div>
     </section>
     <section class="setsec"><h2>🎨 <span data-en="Language &amp; look">Langue et apparence</span></h2>
-      <div class="setrow"><span data-en="Language">Langue</span><div class="setctl"><select id="lang" title="Langue / Language" aria-label="Langue / Language" style="max-width:none;border:0;padding:2px 4px"></select></div></div>
-      <div class="setrow"><span data-en="Colour">Couleur</span><div class="setctl"><select id="accent" aria-label="Couleur" style="max-width:none;border:0;padding:2px 4px"></select></div></div>
+      <div class="setrow"><span data-en="Language">Langue</span><div class="setctl"><select id="lang" title="Langue / Language" data-en-title="Language" aria-label="Langue / Language" data-en-aria="Language" style="max-width:none;border:0;padding:2px 4px"></select></div></div>
+      <div class="setrow"><span data-en="Colour">Couleur</span><div class="setctl"><select id="accent" aria-label="Couleur" data-en-aria="Colour" style="max-width:none;border:0;padding:2px 4px"></select></div></div>
       <div class="setrow"><label for="dalto" data-en="Colour-blind colours (red-green): green becomes blue, red becomes orange">Couleurs pour daltonien (rouge-vert) : le vert devient bleu, le rouge orange</label><div class="setctl"><input type="checkbox" id="dalto"></div></div>
       <div class="sub" style="font-size:13px;font-family:inherit;letter-spacing:0" data-en="To hide a card of the dashboard, hover it and click its ✕. The − / + under the track map change its size.">Pour masquer une case du tableau de bord, passe la souris dessus et clique sur sa croix ✕. Les boutons − / + sous le circuit changent sa taille.</div>
       <div hidden><div class="setrow"><span data-en="Track map size">Taille du circuit</span><div class="setctl"><select id="lay_map" aria-label="Taille du circuit" style="max-width:none;border:0;padding:2px 4px"><option value="s" data-en="Small">Petite</option><option value="n" data-en="Normal">Normale</option><option value="l" data-en="Large">Grande</option><option value="xl" data-en="Extra large">Très grande</option></select></div></div>
@@ -834,7 +835,7 @@ const sign = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
 const WHEELS = ["AVG", "AVD", "ARG", "ARD"];
 let lastRadio = "", setupPrompt = null;
 let LANG = "fr";
-let TR = { exact: {}, patterns: [] }, LANGS = { fr: "Français", en: "English" };
+let TR = { exact: {}, patterns: [] }, LANGS = { zh: "简体中文", fr: "Français", en: "English" };
 // autres langues : traductions envoyées par Apex (traductions/<code>.json), repli sur l'anglais
 const trNorm = s => { const t = document.createElement("textarea"); t.innerHTML = String(s); return t.value.replace(/\s+/g, " ").trim(); };
 function trValue(v) {   // valeur glissée dans une phrase, elle-même traduite si on la connaît (« 1 arrêt »)
@@ -862,7 +863,12 @@ const TA = (fr, en) => LANG === "fr" ? fr : LANG === "en" ? en : (trLookup(fr) ?
 async function loadTr() {
   TR = { exact: {}, patterns: [] };
   if (LANG === "fr" || LANG === "en") return;
-  try { TR = await (await fetch("/api/traductions")).json(); } catch (e) { return; }
+  const requested = LANG;
+  try {
+    const catalog = await (await fetch("/api/traductions", { cache: "no-store" })).json();
+    if (requested !== LANG || catalog.lang !== requested) return;
+    TR = catalog;
+  } catch (e) { return; }
   const ex = {};
   for (const [k, v] of Object.entries(TR.exact || {})) ex[trNorm(k)] = v;
   TR.exact = ex;
@@ -880,7 +886,7 @@ function carLabel(cls, car) {
   return elms ? `${base} · ELMS` : c === "LMP2" ? `${base} · WEC` : (cls || car || "");
 }
 function applyLang() {
-  document.documentElement.lang = LANG;
+  document.documentElement.lang = LANG === "zh" ? "zh-CN" : LANG;
   if (typeof vrList === "function" && $("vrlist")) vrList();
   if (typeof obsList === "function" && $("obslist")) obsList();
   document.querySelectorAll("[data-en]").forEach(el => { if (el.dataset.fr === undefined) el.dataset.fr = el.innerHTML; el.innerHTML = TA(el.dataset.fr, el.dataset.en); });
@@ -895,6 +901,8 @@ function applyLang() {
   lastRadio = ""; loadMics(); loadOutputs();
 }
 const WHEELS_EN = ["FL", "FR", "RL", "RR"];
+const WHEELS_ZH = ["左前", "右前", "左后", "右后"];
+const wheelLabels = () => LANG === "zh" ? WHEELS_ZH : LANG === "fr" ? WHEELS : WHEELS_EN;
 const SESSION_EN = { course: "race", qualif: "qualifying", essais: "practice", warmup: "warm-up" };
 const KIND_EN = { "sous-virage": "UNDERSTEER", "survirage": "OVERSTEER", "blocage": "LOCK-UP", "patinage": "WHEELSPIN", "surbraquage": "OVERDRIVING" };
 
@@ -902,7 +910,7 @@ function callout(s, p, radio) {
   const last = radio.find(m => !m.me);
   if (!s.on_track) return [T("EN ATTENTE", "WAITING"), s.connected ? T("Jeu détecté, monte dans ta voiture.", "Game detected, get in your car.") : T("Lance ton jeu et monte dans ta voiture.", "Start your game and get in your car."), false];
   if (s.yellow) return [T("DRAPEAU JAUNE", "FULL COURSE YELLOW"), T("Drapeau jaune, ralentis.", "Yellow flag, slow down."), true];
-  if (p.ready && p.stops_needed > 0 && p.laps_until_box <= 1) return ["BOX BOX", last && last.urgent ? last.text : T("Rentre ce tour.", "Pit this lap."), true];
+  if (p.ready && p.stops_needed > 0 && p.laps_until_box <= 1) return [T("BOX BOX", "BOX BOX"), last && last.urgent ? last.text : T("Rentre ce tour.", "Pit this lap."), true];
   if (p.ready && p.stops_needed > 0 && p.laps_until_box <= 3) return [T(`BOX DANS ${p.laps_until_box}`, `BOX IN ${p.laps_until_box}`), T(`Arrêt à la fin du tour ${p.box_lap}.`, `Stop at the end of lap ${p.box_lap}.`), false];
   if (s.game_phase === 8) return [T("DAMIER", "CHEQUERED"), T("Course terminée.", "Race over."), false];
   return [T("EN PISTE", "ON TRACK"), last ? last.text : T("RAS, on roule.", "All good, keep going."), false];
@@ -1151,7 +1159,7 @@ function render(d) {
   $("box").textContent = box; $("box").className = boxCls; $("boxinfo").textContent = info;
 
   $("compound").textContent = s.compound ? `· ${s.compound}` : "";
-  $("tyres").innerHTML = (LANG !== "fr" ? WHEELS_EN : WHEELS).map((w, i) => {
+  $("tyres").innerHTML = wheelLabels().map((w, i) => {
     const wear = (s.tyre_wear?.[i] ?? 1) * 100;
     const cls = wear < 30 ? "bad" : wear < 50 ? "warn" : "";
     return `<div class="tyre"><small>${w}</small><b class="${cls}">${wear.toFixed(0)}%</b><small>${(s.tyre_temp?.[i] ?? -999) > -100 ? n(s.tyre_temp[i], 0) + "°C" : "–"}<span class="press"> · ${(s.tyre_pressure?.[i] || 0) > 0 ? n(s.tyre_pressure[i], 0) + " kPa" : "–"}</span></small></div>`;
@@ -1327,12 +1335,23 @@ $("outdev").onfocus = loadOutputs;
 $("outdev").onchange = () => { $("outdev").dataset.cur = $("outdev").value; $("outdev").blur();
   fetch("/api/output", { method: "POST", body: JSON.stringify({ name: $("outdev").value }) }); };
 function fillLang() {   // menu déroulant : chaque langue sous son propre nom
-  const sel = $("lang"), codes = Object.keys(LANGS);
+  const sel = $("lang"), codes = Object.keys(LANGS).sort((a, b) => Number(b === "zh") - Number(a === "zh"));
   if (sel.options.length !== codes.length || [...sel.options].some((o, i) => o.value !== codes[i]))
     sel.innerHTML = codes.map(c => `<option value="${c}">${esc(LANGS[c])}</option>`).join("");
-  if (document.activeElement !== sel) sel.value = LANG;
+  if (!sel.disabled && document.activeElement !== sel) sel.value = LANG;
 }
-$("lang").onchange = () => fetch("/api/lang", { method: "POST", body: JSON.stringify({ lang: $("lang").value }) });
+$("lang").onchange = async () => {
+  const select = $("lang"), selected = select.value;
+  select.disabled = true;
+  try {
+    const result = await fetch("/api/lang", { method: "POST", body: JSON.stringify({ lang: selected }) });
+    if (!result.ok) select.value = LANG;
+  } catch (e) {
+    select.value = LANG;
+  } finally {
+    select.disabled = false;
+  }
+};
 $("mic").onchange = () => fetch("/api/mic", { method: "POST", body: JSON.stringify({ index: $("mic").value === "" ? null : Number($("mic").value) }) });
 $("learn").onclick = () => fetch("/api/ptt/learn", { method: "POST" });
 
@@ -1846,7 +1865,7 @@ function dmgView(dm) {
   const lvl = z => z >= 3 ? T("arraché", "off") : z >= 2 ? T("gros dégâts", "heavy") : T("léger", "light");
   const li = [];
   dm.zones.forEach((z, k) => { if (z) li.push(`<li>${T(...DMG_ZONES[k])} : <b>${lvl(z)}</b></li>`); });
-  const WN = LANG !== "fr" ? WHEELS_EN : WHEELS;
+  const WN = wheelLabels();
   (dm.flat || []).forEach((f, k) => { if (f && !(dm.off || [])[k]) li.push(`<li>${T("Crevaison", "Puncture")} ${WN[k]}</li>`); });
   (dm.off || []).forEach((f, k) => { if (f) li.push(`<li>${T("Roue perdue", "Wheel lost")} ${WN[k]}</li>`); });
   if (dm.aero != null && dm.aero >= 0.01) li.push(`<li>${T("Aéro", "Aero")} : <b>${Math.round(Math.min(1, dm.aero) * 100)} %</b></li>`);

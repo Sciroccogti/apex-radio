@@ -38,6 +38,8 @@ Voices (Piper models, chosen in the dashboard; downloaded only when selected):
   Cadu (Portuguese, Brazil)          CC0              pt_BR-cadu-medium · OHF-Voice voice-datasets (CC0), fine-tuned from the rdh base model (CC0)
   Nathalie (Dutch)                   CC0 + CC BY 4.0  nl_BE-nathalie-medium · OHF-Voice voice-datasets (CC0), fine-tuned from Hi-Fi TTS 92 (CC BY 4.0, https://www.openslr.org/109/)
   Pim (Dutch)                        CC0              nl_NL-pim-medium · OHF-Voice voice-datasets (CC0), fine-tuned from the rdh base model (CC0)
+  Chaowen (Mandarin, Piper)          CC0 + CC BY 4.0  zh_CN-chaowen-medium · OHF-Voice voice-datasets (CC0), fine-tuned from Hi-Fi TTS reader 92, Cori Samuel (https://www.openslr.org/109/)
+                                                      Pinned retrain cf910fb59f1d79ab3b625a63993a108751c6c25d. Chinese frontend: g2pW (Apache-2.0).
   Voice models: rhasspy/piper-voices (https://huggingface.co/rhasspy/piper-voices)
 faster-whisper                     MIT                  https://github.com/SYSTRAN/faster-whisper
 CTranslate2                        MIT                  https://github.com/OpenNMT/CTranslate2
@@ -63,4 +65,11 @@ ACC shared memory layout          MIT                  acc.py, field order from 
 Tabler Icons (Stream Deck profile) MIT                  Drawn into key images; licence in streamdeck/profile/fonts/TABLER-LICENSE.txt
 
 Voices and speech models are downloaded on first use (Hugging Face, or GitHub for Kokoro); they are not bundled.
+Local Mandarin audition: zh_CN-huayan-medium is downloaded only when running voice.py directly.
+  Pinned to rhasspy/piper-voices revision 21413ff6fd1e18dd66ab111ba5f0b111d8a7f55c.
+  The repository metadata says MIT. Piper lists the HuaYan recordings as having no documented licence.
+  This revision uses the Hi-Fi TTS speaker 92 base (Cori Samuel, CC BY 4.0, https://www.openslr.org/109/).
+  See https://huggingface.co/rhasspy/piper-voices/commit/21413ff6fd1e18dd66ab111ba5f0b111d8a7f55c
+  and https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md
+  The Piper Mandarin frontend uses g2pW (Apache-2.0) and a BERT tokenizer.
 Le Mans Ultimate is a trademark of its owners. Apex Radio is not affiliated with Studio 397, Motorsport Games or the ACO.

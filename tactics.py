@@ -14,7 +14,7 @@ import statistics
 import time
 from pathlib import Path
 
-from i18n import L, dec
+from i18n import L, dec, is_zh
 from phrases import pick
 
 HERE = Path(__file__).parent
@@ -66,6 +66,8 @@ PACE_EVERY = 5
 
 def _lap(t: float) -> str:
     m, r = divmod(t, 60)
+    if m and is_zh():
+        return f"{int(m)}分{r:.1f}秒"
     return dec(f"{int(m)} minute {r:.1f}") if m else dec(L(f"{r:.1f} secondes", f"{r:.1f} seconds"))
 
 
