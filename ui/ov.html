@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Apex Radio overlay</title>
+<link rel="stylesheet" href="/zh-ui.css">
 <style>
   [hidden] { display: none !important; }
   html, body { margin: 0; background: transparent !important; overflow: hidden; user-select: none; cursor: default; }
   body { font-family: "Cascadia Mono", Consolas, "Roboto Mono", monospace; color: #f0f0f0; font-size: 16px; }
+  html:lang(zh) body { font-family: "Cascadia Mono", Consolas, "Roboto Mono", "Apex Han", monospace; }
   .lb { display: flex; align-items: center; justify-content: center; background: rgba(8, 18, 30, .58); color: #a9bdcc; border-left: 2px solid #22d3ee;
         font-size: 12px; font-weight: 700; letter-spacing: .04em; }
   .row { display: flex; height: 24px; }
@@ -226,25 +228,27 @@ async function tick() {
     document.body.classList.toggle("moving", !!d.moving);
     if (!!d.dalto !== DALTO) { DALTO = !!d.dalto; document.body.classList.toggle("dalto", DALTO); mapLine = ""; mapYel = null; }
     moving = !!d.moving && !VR; $("zoomui").hidden = !moving;
-    const en = d.lang !== "fr";
+    const en = d.lang !== "fr", zh = d.lang === "zh";
+    document.documentElement.lang = zh ? "zh-CN" : d.lang || "fr";
+    const label = (fr, english, chinese) => zh ? chinese : en ? english : fr;
     if (B === "delta") {
-      $("l1").textContent = en ? "CURRENT" : "ACTUEL"; $("l2").textContent = en ? "BEST" : "MEILLEUR"; $("l3").textContent = en ? "LAST" : "DERNIER";
+      $("l1").textContent = label("ACTUEL", "CURRENT", "本圈"); $("l2").textContent = label("MEILLEUR", "BEST", "最佳"); $("l3").textContent = label("DERNIER", "LAST", "上一圈");
       const v = d.delta;
-      $("dl").textContent = d.delta_ref === "record" ? "REC" : (en ? "DELTA" : "DELTA");
-      $("dl").title = d.delta_ref === "record" ? (en ? "vs your record" : "par rapport à ton record") : (en ? "vs session best" : "par rapport au meilleur de la séance");
+      $("dl").textContent = d.delta_ref === "record" ? label("REC", "REC", "纪录") : label("DELTA", "DELTA", "差距");
+      $("dl").title = d.delta_ref === "record" ? label("par rapport à ton record", "vs your record", "相对个人纪录") : label("par rapport au meilleur de la séance", "vs session best", "相对本节最佳");
       $("dv").textContent = v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "-" : "±"}${Math.abs(v).toFixed(3)}`;
       const col = v == null ? "#f0f0f0" : v < 0 ? K("#33cc66") : v > 0 ? K("#ff5544") : "#f0f0f0";
       $("dv").style.color = col;
       const w = v == null ? 0 : Math.min(150, Math.abs(v) / 2 * 150);   // ±2 s = barre pleine
       $("bi").style.cssText = `background:${col};width:${w}px;left:${v < 0 ? 151 : 150 - w}px`;
       $("cur").textContent = fmt(d.cur); $("best").textContent = fmt(d.best); $("last").textContent = fmt(d.last);
-      $("l4").textContent = en ? "LEFT" : "RESTE";
+      $("l4").textContent = label("RESTE", "LEFT", "剩余");
       const lf = d.left, hms = t => { const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s2 = t % 60; return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(s2).padStart(2, "0")}`; };
-      $("l5").textContent = en ? "LAP" : "TOUR";
-      $("left").textContent = !lf ? "—" : lf.t != null ? hms(lf.t) : `${lf.of - lf.lap + 1} ${en ? "laps" : "tours"}`;
+      $("l5").textContent = label("TOUR", "LAP", "圈数");
+      $("left").textContent = !lf ? "—" : lf.t != null ? hms(lf.t) : `${lf.of - lf.lap + 1} ${label("tours", "laps", "圈")}`;
       $("lapn").textContent = !lf || !lf.lap ? "—" : lf.of ? `${lf.lap} / ${lf.of}` : lf.est ? `${lf.lap} / ~${lf.est}` : `${lf.lap}`;
     } else if (B === "relatif") {
-      $("rh").textContent = en ? "RELATIVE" : "RELATIF";
+      $("rh").textContent = label("RELATIF", "RELATIVE", "相对位置");
       const clsCol = c => /hyper/i.test(c) ? K("#ef4444") : /p2|lmp/i.test(c) ? "#3b82f6" : /gt/i.test(c) ? K("#f59e0b") : "#9a9a9a";
       const esc = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
       $("rows").innerHTML = (d.rel || []).map(r => {
@@ -253,8 +257,8 @@ async function tick() {
         return `<div class="r${r.me ? " me" : ""}"><span class="p">${r.p ?? ""}</span><span class="cl" style="background:${clsCol(r.cls)}"></span><span style="color:${nameCol}">${esc(r.name)}</span><span class="g">${g}</span></div>`;
       }).join("");
     } else if (B === "essence") {
-      $("fl").textContent = en ? "FUEL" : "ESSENCE"; $("fl1").textContent = en ? "PER LAP" : "CONSO";
-      $("fl2").textContent = en ? "LAPS" : "TOURS"; $("fl3").textContent = en ? "PIT" : "ARRÊT";
+      $("fl").textContent = label("ESSENCE", "FUEL", "燃油"); $("fl1").textContent = label("CONSO", "PER LAP", "单圈消耗");
+      $("fl2").textContent = label("TOURS", "LAPS", "可跑圈数"); $("fl3").textContent = label("ARRÊT", "PIT", "进站");
       const f = d.fuel || {};
       const ve = f.energy != null;
       $("fv").textContent = ve ? `${f.energy} %` : (f.fuel != null ? `${f.fuel.toFixed(1)} L` : "—");
@@ -264,7 +268,7 @@ async function tick() {
       $("fpl").textContent = ve && f.epl ? `${(f.epl * 100).toFixed(1)} %` : f.fpl != null ? `${f.fpl.toFixed(2)} L` : "—";
       $("frg").textContent = f.range != null ? f.range.toFixed(1) : "—";
       $("frg").style.color = low ? K("#ff5544") : "";
-      $("fbox").textContent = f.stops === 0 ? (en ? "none" : "aucun") : f.box != null ? (en ? `lap ${f.box}` : `tour ${f.box}`) : "—";
+      $("fbox").textContent = f.stops === 0 ? label("aucun", "none", "无需进站") : f.box != null ? label(`tour ${f.box}`, `lap ${f.box}`, `第${f.box}圈`) : "—";
       $("fbox").style.color = f.stops ? "#ffd60a" : "";
     } else if (B === "compteur") {
       const c = d.dash || {};
@@ -301,18 +305,18 @@ async function tick() {
         const el = $("w" + i);
         el.querySelectorAll(".z").forEach((r, k) => r.setAttribute("fill", tcol(z[k])));
         const b = el.querySelector("b"); b.textContent = v ? `${v}°` : "—"; b.style.color = v ? tcol(v) : "#f0f0f0";
-        el.querySelector(".pw").textContent = p != null ? `PRESSION ${p} kPa` : "PRESSION —";
-        el.querySelector(".wear").textContent = w != null ? `USURE ${Math.round(w)} %` : "";  // ACC / AC EVO : pas d'usure
+        el.querySelector(".pw").textContent = `${label("PRESSION", "PRESSURE", "胎压")} ${p != null ? `${p} kPa` : "—"}`;
+        el.querySelector(".wear").textContent = w != null ? `${label("USURE", "WEAR", "轮胎余量")} ${Math.round(w)} %` : "";  // ACC / AC EVO : pas d'usure
         el.querySelector(".wear").hidden = w == null;
         const brake = el.querySelector(".brake-temp");
-        brake.textContent = bt != null && bt > -50 ? `FREIN ${Math.round(bt)} °C` : "FREIN —";
+        brake.textContent = `${label("FREIN", "BRAKE", "刹车")} ${bt != null && bt > -50 ? `${Math.round(bt)} °C` : "—"}`;
         brake.style.color = bt == null ? "#9aa8b3" : bt >= 800 ? K("#fb7185") : bt >= 600 ? "#fb923c" : bt >= 250 ? "#fbbf24" : "#93c5fd";
         el.querySelector(".wb").hidden = w == null;
         const wi = el.querySelector(".wb i"); wi.style.width = `${Math.max(0, Math.min(100, w ?? 0))}%`;
         wi.style.background = w == null ? "#333" : w > 60 ? K("#33cc66") : w > 30 ? K("#f59e0b") : K("#ef4444");
         const fl = (t.flat || [])[i], off = (t.off || [])[i];
         el.classList.toggle("hurt", !!(fl || off));
-        if (fl || off) { const we = el.querySelector(".wear"); we.hidden = false; we.textContent = off ? (en ? "WHEEL LOST" : "ROUE PERDUE") : (en ? "PUNCTURE" : "CREVAISON"); we.style.color = K("#ef4444"); }
+        if (fl || off) { const we = el.querySelector(".wear"); we.hidden = false; we.textContent = off ? label("ROUE PERDUE", "WHEEL LOST", "车轮脱落") : label("CREVAISON", "PUNCTURE", "爆胎"); we.style.color = K("#ef4444"); }
         else el.querySelector(".wear").style.color = "";
       }
       // 8 zones de carrosserie, dans le sens des aiguilles d'une montre depuis l'avant : 0 rien, 1 léger, 2 gros
@@ -388,7 +392,7 @@ async function tick() {
         mapFrom = mapCur; mapTo = (d.cars || []).filter(c => !c.pits).map(c => ({ me: c.me, col: clsCol(c.cls), xy: P(c.x, c.z).map(Number) }));
         mapAcc = ACC[d.accent] || "#22d3ee"; mapT0 = performance.now();
       } else {
-        $("msvg").innerHTML = `<text x="150" y="150" fill="#8a8a8a" font-size="14" text-anchor="middle">${en ? "Map: drive one lap" : "Carte : fais un tour"}</text>`;
+        $("msvg").innerHTML = `<text x="150" y="150" fill="#8a8a8a" font-size="14" text-anchor="middle">${label("Carte : fais un tour", "Map: drive one lap", "地图：请先完成一圈")}</text>`;
       }
     } else if (B === "inputs") {
       // courbes des 5 dernières secondes : gaz (vert), frein (rose), volant (blanc, centre = tout droit)

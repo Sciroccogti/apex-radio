@@ -1,0 +1,22 @@
+@font-face {
+  font-family: "Apex Han";
+  src: local("Microsoft YaHei"), local("PingFang SC"), local("Noto Sans CJK SC"), local("Noto Sans SC");
+  unicode-range: U+2E80-2FFF, U+3000-303F, U+31C0-31EF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
+}
+
+html:lang(zh) {
+  --mono: "JetBrains Mono", Consolas, "Apex Han", ui-monospace, monospace;
+  --title: "Chakra Petch", Orbitron, "Apex Han", system-ui, sans-serif;
+}
+html:lang(zh) body { font-family: Inter, "Apex Han", system-ui, sans-serif; }
+html:lang(zh) .setrow > :is(span, label) { min-width: 0; overflow-wrap: anywhere; }
+html:lang(zh) .setrow > .setctl { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+html:lang(zh) .setrow[hidden] { display: none; }
+html:lang(zh) :is(.setrow select, .setrow a, .setrow .fsel, .wsbox input:not([type=range])) { max-inline-size: 100%; }
+html:lang(zh) .setrow .fsel { display: inline-block; white-space: normal; overflow-wrap: anywhere; }
+html:lang(zh) .setctl:has(> #an_spot) { flex-shrink: 0; }
+html:lang(zh) .fsel-list .fsel-opt { white-space: normal; overflow-wrap: anywhere; }
+html:lang(zh) :is(.setsec, .bub, #callsub, #msgs, .advice) { overflow-wrap: anywhere; }
+html:lang(zh) :is(.setbox .logo, #calltitle, #call .val, h1, h2) { letter-spacing: normal; }
+html:lang(zh) #call .val { white-space: normal; }
+html:lang(zh) .row > .nm { min-width: 0; }

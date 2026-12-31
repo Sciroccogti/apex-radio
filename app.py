@@ -82,7 +82,7 @@ PORT = 8765
 
 
 def system_lang() -> str:
-    """Premier lancement : français si Windows est en français, sinon anglais."""
+    """Choose the original French or English default when no language has been saved."""
     try:
         if sys.platform == "win32":
             import ctypes
@@ -121,7 +121,13 @@ class State:
         if moved and voices.voice_lang() == "fr":
             gone, new = moved
             print(f"  Voix : {new} remplace {gone}")
-            self.voice.say(f"Nouvelle voix d'ingénieur : {new} remplace {gone}. Bonne course !", urgent=True)
+            self.voice.say(
+                L(
+                    f"Nouvelle voix d'ingénieur : {new} remplace {gone}. Bonne course !",
+                    f"New engineer voice: {new} replaces {gone}. Have a good race!",
+                ),
+                urgent=True,
+            )
         self.radio.on_press = self.voice.hush
         self.radio.on_hold = self.voice.set_hold
         self.radio.on_warn = lambda t: self.voice.say(t)
@@ -1141,6 +1147,8 @@ def make_handler(state: State):
                 body, ctype = (HERE / "ui" / "qrcode.js").read_bytes(), "text/javascript; charset=utf-8"
             elif self.path.split("?")[0] == "/fsel.js":  # menus déroulants visibles dans les vidéos
                 body, ctype = (HERE / "ui" / "fsel.js").read_bytes(), "text/javascript; charset=utf-8"
+            elif self.path.split("?")[0] == "/zh-ui.css":
+                body, ctype = (HERE / "ui" / "zh-ui.css").read_bytes(), "text/css; charset=utf-8"
             elif self.path == "/favicon.ico":
                 body, ctype = (HERE / "apex.ico").read_bytes(), "image/x-icon"
             elif self.path.startswith("/portraits/") and self.path.endswith(".webp"):  # portraits des ingés (voix)
@@ -1190,10 +1198,21 @@ def make_handler(state: State):
                 v.say(last or L("Rien à répéter pour l'instant.", "Nothing to repeat yet."), urgent=True)
             elif self.path == "/api/lang":
                 n = int(self.headers.get("Content-Length") or 0)
-                lang = json.loads(self.rfile.read(n) or b"{}").get("lang", "fr")
-                i18n.set_lang(lang)
-                state.radio.cfg["lang"] = i18n.LANG
-                save_config(state.radio.cfg)
+                try:
+                    lang = i18n.language_code(json.loads(self.rfile.read(n) or b"{}").get("lang"))
+                except (ValueError, AttributeError):
+                    lang = ""
+                if lang not in i18n.available():
+                    self.send_error(400)
+                    return
+                with state.lock:
+                    try:
+                        save_config({**state.radio.cfg, "lang": lang})
+                    except OSError:
+                        self.send_error(500)
+                        return
+                    state.radio.cfg["lang"] = lang
+                    i18n.set_lang(lang)
                 v.flush()
                 v.say(L("Radio en français.", "Radio in English."))
             elif self.path == "/api/voice/quiet":
@@ -2022,10 +2041,16 @@ def ensure_packages() -> None:
     import importlib.util
     import subprocess
 
-    needed = {"piper": "piper-tts", "faster_whisper": "faster-whisper", "sounddevice": "sounddevice", "pygame": "pygame-ce"}
+    needed = {
+        "piper": "piper-tts[zh]==1.8.0",
+        "g2pw": "piper-tts[zh]==1.8.0",
+        "faster_whisper": "faster-whisper",
+        "sounddevice": "sounddevice",
+        "pygame": "pygame-ce",
+    }
     if sys.platform == "win32":
         needed.update({"pystray": "pystray", "PIL": "Pillow", "webview": "pywebview"})
-    missing = [pkg for mod, pkg in needed.items() if importlib.util.find_spec(mod) is None]
+    missing = list(dict.fromkeys(pkg for mod, pkg in needed.items() if importlib.util.find_spec(mod) is None))
     if not missing:
         return
     print(f"  Installation des composants manquants : {', '.join(missing)} (quelques minutes)…")

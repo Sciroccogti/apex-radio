@@ -150,9 +150,13 @@ def _load(code: str) -> bool:
     return True
 
 
+def language_code(lang: str) -> str:
+    return str(lang or "").lower().replace("_", "-").split("-", 1)[0]
+
+
 def set_lang(lang: str) -> None:
     global LANG
-    code = str(lang or "").lower().split("-")[0].split("_")[0]
+    code = language_code(lang)
     if code in ("fr", "en"):
         LANG = code
     elif code and _load(code):
@@ -164,6 +168,10 @@ def set_lang(lang: str) -> None:
 def en() -> bool:
     """Vrai pour l'anglais et pour toute langue autre que le français (elles retombent sur l'anglais)."""
     return LANG != "fr"
+
+
+def is_zh() -> bool:
+    return LANG == "zh"
 
 
 def _fill(tr: str, vals: dict) -> str:
@@ -248,4 +256,9 @@ def session(code: str) -> str:
     """Nom de session affiché ("course" -> "race"...)."""
     if LANG == "fr":
         return code
-    return {"course": "race", "qualif": "qualifying", "essais": "practice", "warmup": "warm-up"}.get(code, code)
+    return {
+        "course": L("course", "race"),
+        "qualif": L("qualif", "qualifying"),
+        "essais": L("essais", "practice"),
+        "warmup": L("warmup", "warm-up"),
+    }.get(code, code)

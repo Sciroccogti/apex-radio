@@ -32,19 +32,24 @@ _CHAT = re.compile(
     r"sur le podium|on the podium|tu es en tête|you're leading|chaque tour compte|la course est longue|"
     r"conseil|tip:|patinage|wheelspin|blocage|lock-?up|angle de volant|steering angle|sous-virage|survirage|"
     r"understeer|oversteer|vitesse de passage|corner speed|freine un peu|relâche le frein|"
-    r"contrôle de traction|traction control|\btc\b",
+    r"contrôle de traction|traction control|\btc\b|"
+    r"前方.*慢车|慢车.*前方|后方.*(?:接近|追上)|身后.*(?:接近|追上)|差距|拉开|追近|正在追|每圈(?:追回|被追)|"
+    r"平均配速|圈速稳定|圈速相同|比上一圈快|漂亮的一圈|干得好|保持专注|保持冷静|领奖台|你在领跑|每圈都重要|"
+    r"建议|打滑|抱死|转向角|转向不足|转向过度|过弯速度|松开刹车|牵引力控制",
     re.I,
 )
 _COACH = re.compile(
     r"conseil|tip:|patinage|wheelspin|blocage|lock-?up|angle de volant|steering angle|sous-virage|survirage|"
-    r"understeer|oversteer|vitesse de passage|corner speed|contrôle de traction|traction control|\btc\b",
+    r"understeer|oversteer|vitesse de passage|corner speed|contrôle de traction|traction control|\btc\b|"
+    r"建议|打滑|抱死|转向角|转向不足|转向过度|过弯速度|牵引力控制",
     re.I,
 )
 # ce qui reste utile même si ça ressemble à du bavardage : stands, essence, pénalités, météo, dégâts
 _KEEP = re.compile(
     r"box|stand|pit|essence|carburant|fuel|litre|énergie|energy|pénalit|penalt|pluie|rain|dégât|damage|"
     r"drapeau|flag|crevaison|puncture|perdue|lost|dernier tour|last lap|damier|chequered|"
-    r"pour le setup|for the setup|atelier setup|setup workshop",
+    r"pour le setup|for the setup|atelier setup|setup workshop|"
+    r"进站|维修区|燃油|耗油|\d\s*升|虚拟能量|能量|罚时|处罚|下雨|雨势|损伤|受损|旗|爆胎|位置丢失|最后一圈|调校工坊",
     re.I,
 )
 
@@ -60,12 +65,13 @@ _TECH = re.compile(
     r"freiner plus tard|attaque plus tard|porte plus de vitesse|fais-lui confiance|use the apex kerb|tighten your line|"
     r"c'est le pilotage|freine un peu moins|relâche plus progressivement|relâche le frein|vitesse de passage|"
     r"tu perds du temps (au|dans|à)|it's the driving|brake a bit less|release (the brake )?more progressively|"
-    r"you're losing time (in|at)",
+    r"you're losing time (in|at)|^\s*(?:第?\d+号弯|下一个弯|下个弯|再下一个弯)[：:]|"
+    r"压内侧路肩|收紧走线|用足赛道宽度|推迟刹车点|晚一点刹车|提高过弯速度|更平顺地松开刹车|过弯速度|过弯时损失时间",
     re.I,
 )
 
 # remarques « pour le garage » en pleine course : inutiles au volant, elles sont redites dans le bilan d'après-course
-_GARAGE = re.compile(r"pour le garage|corrige au garage|garage fix|for the garage", re.I)
+_GARAGE = re.compile(r"pour le garage|corrige au garage|garage fix|for the garage|回车库后|留到车库|车库调整", re.I)
 
 
 def _norm(text: str) -> str:

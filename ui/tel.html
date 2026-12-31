@@ -7,6 +7,7 @@
 <title>Apex Radio</title>
 <link rel="icon" href="/favicon.ico">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/zh-ui.css">
 <style>
   :root { --bg: #06070B; --panel: #0B0F16; --line: #1A2330; --text: #E8EDF5; --muted: #9AA6B8;
           --accent: #00E5FF; --accent-rgb: 0,229,255; --alert: #FF2E88; --good: #3DFFA2; --warn: #FFB547; --yellow: #FFE500;
@@ -64,24 +65,24 @@
   <div class="grid" id="dash" hidden>
     <div id="pen" class="full" role="alert"></div>
     <div class="card full" id="call"><div class="val" id="calltitle">–</div><div class="sub" id="calltext"></div></div>
-    <div class="card"><div class="lab">Position</div><div class="val" id="pos">–</div><div class="sub" id="possub"></div></div>
+    <div class="card"><div class="lab" data-en="Position">Position</div><div class="val" id="pos">–</div><div class="sub" id="possub"></div></div>
     <div class="card"><div class="lab" data-en="Lap">Tour</div><div class="val" id="lap">–</div><div class="sub" id="lapsub"></div></div>
     <div class="card full" id="gapcard"><div class="lab" data-en="Gaps">Écarts</div>
       <div class="row"><span class="nm" id="aheadnm" data-en="Ahead">Devant</span><b id="ahead">–</b></div>
       <div class="row"><span class="nm" id="behindnm" data-en="Behind">Derrière</span><b id="behind">–</b></div></div>
-    <div class="card"><div class="lab">Delta</div><div class="val" id="delta">–</div><div class="sub" id="deltasub"></div></div>
+    <div class="card"><div class="lab" data-en="Delta">Delta</div><div class="val" id="delta">–</div><div class="sub" id="deltasub"></div></div>
     <div class="card"><div class="lab" data-en="Times">Chronos</div>
       <div class="row"><span data-en="Last">Dernier</span><b id="tlast">–</b></div>
       <div class="row"><span data-en="Best">Meilleur</span><b id="tbest">–</b></div>
-      <div class="row"><span>Record</span><b id="trec">–</b></div></div>
+      <div class="row"><span data-en="Record">Record</span><b id="trec">–</b></div></div>
     <div class="card"><div class="lab" data-en="Fuel">Essence</div><div class="val" id="fuel">–</div><div class="sub" id="fuelsub"></div></div>
     <div class="card"><div class="lab" data-en="Tyres">Pneus</div><div class="tyres" id="tyres"></div></div>
     <div class="card full" id="relay" hidden><div class="lab" data-en="Stint">Relais</div><div class="val" id="relaydrv" style="font-size:26px">–</div><div class="sub" id="relaysub"></div></div>
     <div class="card full msgs" id="msg"><div class="lab" id="engname">Estelle</div><div id="msglist">–</div></div>
   </div>
   <nav style="grid-template-columns:repeat(4,1fr)">
-    <a class="rec" href="/records">RECORDS</a>
-    <a href="/pitwall">PITWALL</a>
+    <a class="rec" href="/records" data-en="RECORDS">RECORDS</a>
+    <a href="/pitwall" data-en="PITWALL">PITWALL</a>
     <a href="/debriefs" data-en="DEBRIEFS">DÉBRIEFS</a>
     <a href="/" data-en="FULL · WORKSHOP">COMPLET · ATELIER</a>
   </nav>
@@ -116,7 +117,12 @@ const TA = (fr, en) => LANG === "fr" ? fr : LANG === "en" ? en : (trLookup(fr) ?
 async function loadTr() {
   TR = { exact: {}, patterns: [] };
   if (LANG === "fr" || LANG === "en") return;
-  try { TR = await (await fetch("/api/traductions")).json(); } catch (e) { return; }
+  const requested = LANG;
+  try {
+    const catalog = await (await fetch("/api/traductions", { cache: "no-store" })).json();
+    if (requested !== LANG || catalog.lang !== requested) return;
+    TR = catalog;
+  } catch (e) { return; }
   const ex = {};
   for (const [k, v] of Object.entries(TR.exact || {})) ex[trNorm(k)] = v;
   TR.exact = ex;
@@ -128,7 +134,7 @@ async function loadTr() {
   }).filter(Boolean);
 }
 function applyLang() {
-  document.documentElement.lang = LANG;
+  document.documentElement.lang = LANG === "zh" ? "zh-CN" : LANG;
   document.querySelectorAll("[data-en]").forEach(el => { if (el.dataset.fr === undefined) el.dataset.fr = el.innerHTML; el.innerHTML = TA(el.dataset.fr, el.dataset.en); });
 }
 const SESSION_EN = { course: "race", qualif: "qualifying", essais: "practice", warmup: "warm-up" };
@@ -175,7 +181,7 @@ function render(d) {
   let title = T("EN PISTE", "ON TRACK"), text = "", cls = "";
   if (s.yellow) { title = T("DRAPEAU JAUNE", "YELLOW FLAG"); text = T("Pas de dépassement", "No overtaking"); cls = " yel"; }
   else if (s.blue) { title = T("DRAPEAU BLEU", "BLUE FLAG"); text = T("Laisse passer", "Let them by"); cls = " blu"; }
-  else if (p.ready && p.stops_needed > 0 && p.laps_until_box <= 1) { title = "BOX BOX"; cls = " alert"; text = T("Rentre ce tour", "Pit this lap"); }
+  else if (p.ready && p.stops_needed > 0 && p.laps_until_box <= 1) { title = T("BOX BOX", "BOX BOX"); cls = " alert"; text = T("Rentre ce tour", "Pit this lap"); }
   else if (p.ready && p.stops_needed > 0 && p.laps_until_box <= 3) { title = T(`BOX DANS ${p.laps_until_box}`, `BOX IN ${p.laps_until_box}`); text = T(`fin du tour ${p.box_lap}`, `end of lap ${p.box_lap}`); }
   else if (s.game_phase === 8) title = T("DAMIER", "CHEQUERED");
   else if (s.lap_invalid) { title = T("TOUR INVALIDÉ", "LAP INVALID"); cls = " yel"; }

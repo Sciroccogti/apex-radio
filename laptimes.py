@@ -16,7 +16,7 @@ from pathlib import Path
 from telemetry import Snapshot
 import annonces
 import conditions
-from i18n import L as tr, dec, en
+from i18n import L as tr, dec, en, is_zh
 
 HERE = Path(__file__).parent
 from paths import DATA  # noqa: E402
@@ -63,6 +63,8 @@ def _pb_mood() -> str:
 
 def _say_lap(t: float) -> str:
     m, r = divmod(t, 60)
+    if m and is_zh():
+        return tr(f"{int(m)} minute {r:.2f}", f"{int(m)} minute {r:.2f}")
     return dec(f"{int(m)} minute {r:.2f}") if m else dec(tr(f"{r:.2f} secondes", f"{r:.2f} seconds"))
 
 
@@ -72,6 +74,8 @@ MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août
 def _say_date(d: str) -> str:
     try:
         j, m, a = d.split("/")
+        if is_zh():
+            return f"{int(m)}月{int(j)}日"
         if en():
             return [
                 "January",

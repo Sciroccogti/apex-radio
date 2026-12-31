@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/zh-ui.css">
 <style>
   :root { --bg:#05070B; --panel:#0A0E15; --panel2:#0D121A; --line:#18212D; --line2:#1E2A38; --text:#E8EDF5; --muted:#8C99AC; --dim:#55657a;
     --accent:#00E5FF; --accent-rgb:0,229,255; --b:#FF9F1C; --b-rgb:255,159,28; --good:#3DFFA2; --alert:#FF2E88; --delta:#B57BFF;
@@ -192,7 +193,12 @@ const T = (fr, en) => LANG === "fr" ? fr : LANG === "en" ? en : (trKeepSpaces(fr
 async function loadTr() {
   TR = { exact: {}, patterns: [] };
   if (LANG === "fr" || LANG === "en") return;
-  try { TR = await (await fetch("/api/traductions")).json(); } catch (e) { return; }
+  const requested = LANG;
+  try {
+    const catalog = await (await fetch("/api/traductions", { cache: "no-store" })).json();
+    if (requested !== LANG || catalog.lang !== requested) return;
+    TR = catalog;
+  } catch (e) { return; }
   const ex = {};
   for (const [k, v] of Object.entries(TR.exact || {})) ex[trNorm(k)] = v;
   TR.exact = ex;
@@ -225,7 +231,7 @@ function idxAt(c, t) { let lo = 0, hi = NB; while (lo < hi) { const m = (lo + hi
 async function init() {
   try { const st = await (await fetch("/api/state")).json(); LANG = st.lang || "fr"; } catch (e) {}
   await loadTr();  // italien, allemand… : les traductions du dossier traductions (20/12, retour OverTake)
-  document.documentElement.lang = LANG;
+  document.documentElement.lang = LANG === "zh" ? "zh-CN" : LANG;
   const tx = { title: T("Comparer mes tours", "Compare my laps"), tback: T("Tableau de bord", "Dashboard"), lt: T("Circuit · voiture", "Track · car"),
     tsa: T("Partager A", "Share A"), tsb: T("Partager B", "Share B"), timp: T("Importer un tour", "Import a lap"), hmap: T("Circuit · à l'instant choisi", "Track · at the chosen moment"),  mvf: T("Suivi", "Follow"), mvc: T("Circuit", "Track"), ttalk: T("Commentée", "Commentary"),
     lg1: T("B gagne", "B gains"), lg2: T("B perd", "B loses"), ttel: T("Télémétrie", "Telemetry"), l0: T("Écart B − A (s)", "Gap B − A (s)"),

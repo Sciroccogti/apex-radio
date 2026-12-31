@@ -24,7 +24,7 @@ from collections import deque
 import urllib.request
 from types import SimpleNamespace
 
-from i18n import L, dec
+from i18n import L, dec, is_zh
 from phrases import persona
 
 L_ = L
@@ -1016,6 +1016,12 @@ class Places:
                     return
                 fr = f"{who}, qui était devant toi," if who else "la voiture devant"
                 en = f"{who}, who was ahead of you," if who else "the car ahead"
+                if is_zh():
+                    fr = (
+                        L(f"{who}, qui était devant toi,", f"{who}, who was ahead of you,")
+                        if who
+                        else L("la voiture devant", "the car ahead")
+                    )
                 why = {
                     "pits": L(f"{fr} s'arrête aux stands", f"{en} is pitting"),
                     "out": L(f"{fr} a abandonné", f"{en} has retired"),
@@ -1070,7 +1076,7 @@ class Places:
             say(
                 None,
                 L(
-                    f"Tu perds {k if k > 1 else 'une'} place{'s' if k > 1 else ''}, P{pos}. ",
+                    f"Tu perds {k if k > 1 or is_zh() else 'une'} place{'s' if k > 1 else ''}, P{pos}. ",
                     f"You lose {k} place{'s' if k > 1 else ''}, P{pos}. ",
                 )
                 + persona(

@@ -7,6 +7,7 @@
 <title>Apex Radio · Pitwall</title>
 <link rel="icon" href="/favicon.ico">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/zh-ui.css">
 <style>
   :root { --bg: #06070B; --panel: #0B0F16; --line: #1A2330; --text: #E8EDF5; --muted: #9AA6B8;
           --accent: #00E5FF; --accent-rgb: 0,229,255; --alert: #FF2E88; --good: #3DFFA2; --warn: #FFB547; --yellow: #FFE500; --purple: #B26BFF;
@@ -78,7 +79,7 @@
 </head>
 <body>
 <div class="top">
-  <div class="logo">APEX//RADIO<small>PITWALL</small></div>
+  <div class="logo">APEX//RADIO<small data-en="PITWALL">PITWALL</small></div>
   <span class="chip" id="sess">–</span>
   <span class="chip" id="clock">–</span>
   <span class="chip flag" id="flag">–</span>
@@ -94,7 +95,7 @@
     <div id="pen" role="alert"></div>
     <div class="card" id="call"><div class="big" id="calltitle">–</div><div class="sub" id="calltext"></div></div>
     <div class="two">
-      <div class="card c2"><div class="lab">Position</div><div class="big" id="pos">–</div><div class="sub" id="possub"></div></div>
+      <div class="card c2"><div class="lab" data-en="Position">Position</div><div class="big" id="pos">–</div><div class="sub" id="possub"></div></div>
       <div class="card c5"><div class="lab" data-en="Lap">Tour</div><div class="big" id="lap">–</div><div class="sub" id="lapsub"></div></div>
     </div>
     <div class="card c3"><div class="lab" data-en="Gaps">Écarts</div><div class="kv" id="gaps"></div></div>
@@ -153,7 +154,12 @@ const TA = (fr, en) => LANG === "fr" ? fr : LANG === "en" ? en : (trLookup(fr) ?
 async function loadTr() {
   TR = { exact: {}, patterns: [] };
   if (LANG === "fr" || LANG === "en") return;
-  try { TR = await (await fetch("/api/traductions")).json(); } catch (e) { return; }
+  const requested = LANG;
+  try {
+    const catalog = await (await fetch("/api/traductions", { cache: "no-store" })).json();
+    if (requested !== LANG || catalog.lang !== requested) return;
+    TR = catalog;
+  } catch (e) { return; }
   const ex = {};
   for (const [k, v] of Object.entries(TR.exact || {})) ex[trNorm(k)] = v;
   TR.exact = ex;
@@ -165,7 +171,7 @@ async function loadTr() {
   }).filter(Boolean);
 }
 function applyLang() {
-  document.documentElement.lang = LANG;
+  document.documentElement.lang = LANG === "zh" ? "zh-CN" : LANG;
   document.querySelectorAll("[data-en]").forEach(el => { if (el.dataset.fr === undefined) el.dataset.fr = el.innerHTML; el.innerHTML = TA(el.dataset.fr, el.dataset.en); });
   document.querySelectorAll("[data-en-title]").forEach(el => { if (el.dataset.frTitle === undefined) el.dataset.frTitle = el.title; el.title = TA(el.dataset.frTitle, el.dataset.enTitle); });
 }
@@ -213,7 +219,7 @@ function render(d) {
   let title = T("EN PISTE", "ON TRACK"), text = "", cls = "";
   if (s.in_pits) { title = T("AUX STANDS", "IN THE PITS"); }
   else if (s.blue) { title = T("DRAPEAU BLEU", "BLUE FLAG"); text = T("Laisse passer", "Let them by"); cls = " blu"; }
-  else if (p.ready && p.stops_needed > 0 && p.laps_until_box <= 1) { title = "BOX BOX"; cls = " alert"; text = T("Rentre ce tour", "Pit this lap"); }
+  else if (p.ready && p.stops_needed > 0 && p.laps_until_box <= 1) { title = T("BOX BOX", "BOX BOX"); cls = " alert"; text = T("Rentre ce tour", "Pit this lap"); }
   else if (p.ready && p.stops_needed > 0 && p.laps_until_box <= 3) { title = T(`BOX DANS ${p.laps_until_box}`, `BOX IN ${p.laps_until_box}`); text = T(`fin du tour ${p.box_lap}`, `end of lap ${p.box_lap}`); }
   else if (s.yellow) { title = T("DRAPEAU JAUNE", "YELLOW FLAG"); text = T("Pas de dépassement", "No overtaking"); cls = " yel"; }
   else if (s.lap_invalid) { title = T("TOUR INVALIDÉ", "LAP INVALID"); cls = " yel"; }
@@ -244,9 +250,9 @@ function render(d) {
   const t = d.times || {}, dl = t.delta;
   const sec = (s.sectors || []).map(x => x.toFixed(2)).join(" · ");
   $("times").innerHTML = `<span>${T("Dernier", "Last")}</span><span>${lt(s.last_lap)}</span>` + (sec ? `<span>${T("Secteurs", "Sectors")}</span><span>${sec}</span>` : "")
-    + `<span>${T("Meilleur", "Best")}</span><span>${lt(s.best_lap)}</span><span>Record</span><span>${lt(t.record)}</span>`
+    + `<span>${T("Meilleur", "Best")}</span><span>${lt(s.best_lap)}</span><span>${T("Record", "Record")}</span><span>${lt(t.record)}</span>`
     + (t.ideal ? `<span>${T("Tour idéal", "Ideal lap")}</span><span>${lt(t.ideal)}</span>` : "")
-    + `<span>Delta</span><span class="${dl == null ? "" : dl < -0.02 ? "better" : dl > 0.02 ? "worse" : ""}">${dl == null ? "–" : (dl > 0 ? "+" : dl < 0 ? "−" : "±") + Math.abs(dl).toFixed(2)}</span>`;
+    + `<span>${T("Delta", "Delta")}</span><span class="${dl == null ? "" : dl < -0.02 ? "better" : dl > 0.02 ? "worse" : ""}">${dl == null ? "–" : (dl > 0 ? "+" : dl < 0 ? "−" : "±") + Math.abs(dl).toFixed(2)}</span>`;
   // essence / énergie et stratégie
   const nrg = s.energy != null;
   $("fuellab").textContent = nrg ? T("Énergie et stratégie", "Energy and strategy") : T("Essence et stratégie", "Fuel and strategy");

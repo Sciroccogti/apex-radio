@@ -25,11 +25,21 @@ SKIP = {"build_public.py", "lmu_probe.py"}
 
 
 def _is_text(n) -> bool:
-    return isinstance(n, ast.JoinedStr) or (isinstance(n, ast.Constant) and isinstance(n.value, str))
+    return (
+        isinstance(n, ast.JoinedStr)
+        or (isinstance(n, ast.Constant) and isinstance(n.value, str))
+        or (isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add) and (_is_text(n.left) or _is_text(n.right)))
+        or (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "strip" and _is_text(n.func.value))
+    )
 
 
 def _template(n, slots: dict) -> str:
     """Texte avec {0}, {1}… à la place des valeurs. `slots` numérote chaque expression (même numéro en fr et en en)."""
+    if isinstance(n, ast.Call):
+        return _template(n.func.value, slots).strip()
+    if isinstance(n, ast.BinOp):
+        parts = [part if _is_text(part) else ast.JoinedStr([ast.FormattedValue(part, -1, None)]) for part in (n.left, n.right)]
+        return "".join(_template(part, slots) for part in parts)
     if isinstance(n, ast.Constant):
         return n.value
     out = []
@@ -74,11 +84,14 @@ def extract() -> list[dict]:
                 isinstance(node, ast.Call)
                 and getattr(node.func, "id", getattr(node.func, "attr", None)) in ("L", "L_", "tr")
                 and len(node.args) >= 2
-                and _is_text(node.args[0])
-                and _is_text(node.args[1])
             ):
-                pairs.append((node.args[0], node.args[1], node.lineno))
-                inside_L.add(id(node.args[0]))
+                fr, en = node.args[:2]
+                fr_choices = (fr.body, fr.orelse) if isinstance(fr, ast.IfExp) else (fr, fr)
+                en_choices = (en.body, en.orelse) if isinstance(en, ast.IfExp) else (en, en)
+                for a, b in dict.fromkeys(zip(fr_choices, en_choices)):
+                    if _is_text(a) and _is_text(b):
+                        pairs.append((a, b, node.lineno))
+                        inside_L.add(id(a))
         for node in ast.walk(tree):  # mots au pluriel : plural(n, "tour", "lap") -> « tour » et « tours »
             if (
                 isinstance(node, ast.Call)
@@ -217,7 +230,7 @@ def extract_ui() -> list[tuple[str, str, str]]:
             fr, en = _slot(a[0], a[1], slots), _slot(b[0], b[1], slots)
             out.append((_norm(fr), _norm(_align(fr, en)), f"ui/{f.name}:{line(m.start())}"))
         # listes d'options ["clé", "français", "English"]
-        for m in re.finditer(r'\[\s*"[^"\n]*"\s*,\s*"([^"\n]+)"\s*,\s*"([^"\n]+)"\s*\]', src):
+        for m in re.finditer(r'\[\s*"[^"\n]*"\s*,\s*"([^"\n]+)"\s*,\s*"([^"\n]+)"(?:\s*,\s*"#[0-9A-Fa-f]{6}")?\s*\]', src):
             out.append((_norm(m.group(1)), _norm(m.group(2)), f"ui/{f.name}:{line(m.start())}"))
         # <balise data-en="English">français</balise>
         for m in re.finditer(r'<(\w+)\b[^>]*?\sdata-en="([^"]*)"[^>]*>(.*?)</\1>', src, re.S):

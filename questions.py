@@ -25,6 +25,8 @@ def _norm(t: str) -> str:
 
 
 def _f(v: float, d: int = 1) -> str:
+    if d and i18n.is_zh():
+        return f"{v:.{d}f}".rstrip("0").rstrip(".")
     return dec(f"{v:.{d}f}".replace(".0", "")) if d else f"{v:.0f}"
 
 
@@ -308,6 +310,9 @@ TYRE_WEAR_Q = r"usure|use\b|uses\b|gomme|reste.*(pneu|gomme)|wear|worn|rubber"
 def _four(vals: list, unit: str, en_unit: str) -> str:
     """« avant gauche 78, avant droit 74, arrière gauche 72 et arrière droit 70 degrés »"""
     names = L("avant gauche|avant droit|arrière gauche|arrière droit", "front left|front right|rear left|rear right").split("|")
+    if i18n.is_zh():
+        suffix = "%" if unit == "%" else "度"
+        return "，".join(f"{name}{_f(v, 0)}{suffix}" for name, v in zip(names, vals))
     parts = [f"{names[i]} {_f(v, 0)}" for i, v in enumerate(vals)]
     return L(f"{', '.join(parts[:3])} et {parts[3]} {unit}", f"{', '.join(parts[:3])} and {parts[3]} {en_unit}")
 
@@ -468,7 +473,8 @@ def team_answer(t: str, tm: dict) -> str | None:
                     f"{_sec(b['gap'])} over P{b['cpos']} {_driver(b['name'])} behind".strip(),
                 )
             )
-        out = L(f"{who} est {pos}", f"{who} is {pos}") + (", " + ", ".join(parts) + "." if parts else ".")
+        label = f"{who}目前{pos}" if i18n.is_zh() else L(f"{who} est {pos}", f"{who} is {pos}")
+        out = label + (", " + ", ".join(parts) + "." if parts else ".")
         return re.sub(r" {2,}", " ", out)
     if re.search(r"reste|temps restant|time left|fin", t) and tm.get("time_left"):
         m = int(tm["time_left"] // 60)

@@ -89,6 +89,8 @@
     const btn = sel._fsel; if (!btn) return;
     const t = label(sel);
     if (btn.textContent !== t) btn.textContent = t;
+    const name = sel.getAttribute("aria-label") || sel.title || "";
+    if (btn.getAttribute("aria-label") !== name) btn.setAttribute("aria-label", name);
     btn.setAttribute("aria-disabled", sel.disabled ? "true" : "false");
     btn.style.display = sel.style.display === "none" || sel.hidden ? "none" : "";
     btn.title = sel.title || "";
